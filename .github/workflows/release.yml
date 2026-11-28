@@ -1,0 +1,92 @@
+name: Stage, review, release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bnmc-release
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run check && npm test
+      - run: python3 -m unittest discover -s tests -p "test_*.py"
+      - run: tar -czf /tmp/bnmc-release.tar.gz public server.mjs hospitals.mjs chatbot.mjs community.mjs notifier.mjs media.mjs package.json package-lock.json Dockerfile scripts/deploy.sh scripts/preflight-community.mjs supabase/009_community_lifecycle.sql supabase/010_hospital_directory.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: /tmp/bnmc-release.tar.gz
+          retention-days: 30
+  staging:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Deploy immutable artifact to staging
+        env:
+          SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DROPLET_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.DROPLET_SSH_TARGET }}
+          RELEASE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$TARGET" =~ ^[a-zA-Z0-9_-]+@[a-zA-Z0-9.-]+$ ]]
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          ssh "$TARGET" "mkdir -p /opt/bnmc/releases/$RELEASE"
+          scp bnmc-release.tar.gz "$TARGET:/opt/bnmc/releases/$RELEASE/release.tar.gz"
+          ssh "$TARGET" "cd /opt/bnmc/releases/$RELEASE && tar -xzf release.tar.gz && bash scripts/deploy.sh staging $RELEASE"
+  approval-policy:
+    needs: staging
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require configured production reviewers (fail closed)
+        env:
+          GH_TOKEN: ${{ secrets.ENVIRONMENT_READ_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN"
+          gh api "repos/$REPOSITORY/environments/production" > /tmp/production-environment.json
+          python3 - <<'PY'
+          import json
+          e=json.load(open('/tmp/production-environment.json'))
+          rules=e.get('protection_rules', [])
+          assert any(r.get('type')=='required_reviewers' and r.get('reviewers') and r.get('prevent_self_review') for r in rules), 'Configure production required reviewers and prevent self-review before releasing.'
+          assert e.get('can_admins_bypass') is False, 'Disable administrator bypass on production.'
+          PY
+  production:
+    needs: [staging, approval-policy]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Promote the same artifact after approval
+        env:
+          SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DROPLET_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.DROPLET_SSH_TARGET }}
+          RELEASE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$TARGET" =~ ^[a-zA-Z0-9_-]+@[a-zA-Z0-9.-]+$ ]]
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          ssh "$TARGET" "mkdir -p /opt/bnmc/releases/$RELEASE"
+          scp bnmc-release.tar.gz "$TARGET:/opt/bnmc/releases/$RELEASE/release.tar.gz"
+          ssh "$TARGET" "cd /opt/bnmc/releases/$RELEASE && tar -xzf release.tar.gz && bash scripts/deploy.sh production $RELEASE"

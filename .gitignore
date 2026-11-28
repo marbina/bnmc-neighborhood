@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.zip
+*.tar.gz
+.DS_Store
+__pycache__/
+*.py[cod]
+*.pem
+*.key
+/bnmc-neighborhood-next/
+/bnmc/
+# Historical installer retained only in older local release packages.
+/scripts/install-community.py

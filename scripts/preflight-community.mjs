@@ -1,0 +1,12 @@
+if(process.env.DEMO_MODE==='true'){console.log('Browser-only demo mode; shared database preflight skipped.');}else{
+// Run inside the existing container: it already has the correct environment.
+const url=process.env.SUPABASE_URL?.replace(/\/$/,'');
+if(!url||!process.env.SUPABASE_PUBLISHABLE_KEY)throw Error('Supabase must be configured before deploying the shared-data version.');
+const r=await fetch(url+'/rest/v1/listings?select=expires_at,event_end_at,accessibility,last_confirmed_at&limit=0',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(10000)});
+if(!r.ok)throw Error('Database preflight failed. Apply supabase/009_community_lifecycle.sql first, then check database connectivity and permissions.');
+console.log('Community migration columns are available.');
+const hospital=await fetch(url+'/rest/v1/hospitals?select=id,data,revision,is_published,last_verified_at&limit=0',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(10000)});
+if(!hospital.ok)throw Error('Hospital database preflight failed. Apply supabase/010_hospital_directory.sql before deploying 0.4.0.');
+console.log('Hospital migration 010 is available.');
+
+}

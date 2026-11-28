@@ -1,0 +1,9 @@
+.hospital-marker{display:grid;place-items:center;width:32px;height:32px;background:#176866;border:2px solid #fff;border-radius:6px;box-shadow:0 2px 6px #0005;color:#fff;font:bold 20px/1 sans-serif}
+.hospital-facts{display:grid;grid-template-columns:1fr 2fr;gap:.5rem 1rem;font-size:1rem}
+.hospital-facts dd{margin:0;overflow-wrap:anywhere}
+#hospital-form fieldset{margin:1rem 0;border:1px solid var(--line);padding:1rem}
+#hospital-geocode-options button{display:block;margin:.5rem 0;white-space:normal;text-align:left}
+#hospital-results h3,#hospital-queue h3{font-size:1.5rem}
+#hospital-queue .review-item{overflow-wrap:anywhere}
+#hospital-queue details{padding:1rem 0}
+@media(max-width:600px){.hospital-facts{grid-template-columns:1fr}.hospital-facts dd{padding-bottom:.5rem}}

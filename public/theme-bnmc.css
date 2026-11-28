@@ -1,0 +1,230 @@
+/* BNMC theme alignment, verified against bnmc.org/around-bnmc/ on 2026-11-25.
+   WordPress: Raleway 400 body; IBM Plex Sans Condensed 500 headings/buttons.
+   Theme presets: primary #313859, navy #232840, green #2ed3c1,
+   blue #47acfc, yellow #febe33, red #f66, grey-100 #eaeaee.
+   Load after style.css. Keep this file separate from application behavior. */
+:root {
+  --bnmc-body-font: 'Raleway', sans-serif;
+  --bnmc-heading-font: 'IBM Plex Sans Condensed', sans-serif;
+  --bnmc-primary: #313859;
+  --bnmc-navy: #232840;
+  --bnmc-green: #2ed3c1;
+  --bnmc-blue: #47acfc;
+  --bnmc-yellow: #febe33;
+  --bnmc-red: #f66;
+  --ink: #313859;
+  --muted: #5a5c69;
+  --green: #313859;
+  --lime: #eaeaee;
+  --paper: #fff;
+  --line: #cfd1d8;
+  --navy: #232840;
+  --navy-2: #313859;
+  --navy-3: #454b69;
+  --slate: #6e738a;
+  --coral: #f66;
+  --housing: #313859;
+  --food: #8a5a00;
+  --events: #187b70;
+  --parking: #1f6fa8;
+}
+body {
+  font-family: var(--bnmc-body-font);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.65;
+  background: var(--paper);
+  color: #5a5c69;
+}
+h1, h2, h3, h4, .brand, .card h3, .review-item h3,
+.card-preview b, .route-section h4, .my-parking h3, dialog h2 {
+  font-family: var(--bnmc-heading-font);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+h1, .hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 12px 0;
+  letter-spacing: 0;
+}
+h1 em {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ink);
+}
+h2, .results-heading h2 { font-size: 24px; }
+h3, .card h3 { font-size: 21px; line-height: 1.3; }
+button, select, input, textarea { font: inherit; }
+button, .primary, .outline, .nav, .category, .map-toggle,
+.recenter, .review-item button, .route-actions button {
+  font-family: var(--bnmc-heading-font);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #187b70;
+  outline-offset: 3px;
+}
+.primary, .outline, .review-item button, .route-actions button {
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.primary, .review-item button { background: var(--bnmc-navy); color: #fff; }
+.primary:hover, .review-item button:hover { background: var(--bnmc-primary); }
+.outline, .review-item .review-actions .outline,
+.route-actions .outline, .chat .outline {
+  border: 1px solid var(--bnmc-primary);
+  background: #fff;
+  color: var(--bnmc-primary);
+}
+.outline:hover, .route-actions .outline:hover, .chat .outline:hover {
+  background: var(--bnmc-navy);
+  color: #fff;
+}
+.header { background: #fff; color: var(--ink); border-bottom: 1px solid var(--line); }
+.brand { color: var(--ink); font-size: 26px; }
+.brand small { font-family: var(--bnmc-body-font); color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+.brand-symbol { background: var(--bnmc-primary); border-radius: 10px; color: #fff; }
+.brand-symbol span { color: var(--bnmc-primary); }
+.nav { color: var(--bnmc-primary); font-size: 17px; }
+.nav.active { color: var(--bnmc-navy); box-shadow: inset 0 -3px var(--bnmc-green); }
+.nav span { background: #eaeaee; color: var(--ink); font-size: 13px; }
+.header .text-button { color: var(--ink); font-size: 15px; white-space: nowrap; }
+.header .primary { background: var(--bnmc-navy); color: #fff; font-size: 16px; white-space: nowrap; }
+.hero { background: #fff; color: var(--ink); padding: 24px 4.2%; }
+.hero p { color: var(--muted); font-size: 17px; line-height: 1.65; }
+.hero .eyebrow { color: var(--ink); }
+.eyebrow { font-family: var(--bnmc-heading-font); font-size: 14px; letter-spacing: 1px; }
+.hero-note { color: var(--bnmc-primary); font-size: 15px; }
+.live-dot { background: #187b70; }
+.explorer { margin-top: 0; border-color: var(--line); border-radius: 10px; box-shadow: none; }
+.category { color: var(--muted); }
+.category span { font-size: 16px; }
+.category.selected { color: var(--bnmc-primary); box-shadow: inset 0 -3px var(--bnmc-green); }
+.map-toggle, .recenter { color: var(--ink); background: #fff; font-size: 14px; border-radius: 10px; }
+.search, .search input { background: #fff; }
+.search input, select, .search-row .outline { font-size: 15px; }
+select { padding-right: 32px; }
+.search-row select, .results-heading select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23313859' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; }
+.results-heading { align-items: flex-start; }
+.results-heading span, .results-heading select { font-size: 14px; }
+.results-heading select { max-width: 145px; padding-right: 30px; }
+.demo-notice { font-size: 12px; flex-wrap: wrap; }
+.demo-notice span { font-size: 13px; }
+.card { border-color: var(--line); border-radius: 10px; min-height: 192px; }
+.card:hover, .card.focused { border-color: var(--bnmc-primary); }
+.card-image { height: 100%; min-height: 170px; border-radius: 8px; }
+.card-content { padding-right: 22px; }
+.tag { font-family: var(--bnmc-heading-font); font-size: 13px; letter-spacing: .6px; color: var(--ink); }
+.card .address, .card .facts, .distance { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.card .price, .preview-price { font-family: var(--bnmc-heading-font); font-size: 22px; font-weight: 500; color: var(--ink); }
+.card .price small, .preview-price em { font-family: var(--bnmc-body-font); font-size: 14px; }
+.save-listing.saved { color: #b52d36; }
+.map-label { border-radius: 10px; font-size: 12px; letter-spacing: .5px; }
+.map-label > span:last-child, .map-legend { font-size: 13px; }
+.map-label { right: 60px; max-width: none; flex-wrap: wrap; }
+.map-legend { border-radius: 10px; gap: 12px; flex-wrap: wrap; right: 20px; width: fit-content; }
+.campus-marker, .ref-marker { font-family: var(--bnmc-heading-font); }
+.community-strip { background: var(--bnmc-primary); border-radius: 10px; color: #fff; }
+.community-strip h2 { color: #fff; }
+.community-strip p, .community-icon { color: #fff; }
+.community-strip p { font-size: 16px; }
+.community-strip .outline { font-size: 16px; background: transparent; border-color: #fff; color: #fff; }
+.community-strip .outline:hover { background: #fff; color: var(--bnmc-navy); }
+footer { background: #fff; color: var(--ink); }
+footer p, footer small, footer .text-button { color: var(--muted); font-size: 14px; }
+.assistant-launch, .assistant-head { background: var(--bnmc-navy); color: #fff; }
+.assistant-launch { font-size: 16px; }
+.assistant-launch small, .assistant-head small { color: #fff; font-size: 13px; }
+.assistant-launch > span:first-child { color: var(--bnmc-green); }
+.assistant-head b { font-family: var(--bnmc-heading-font); font-size: 19px; font-weight: 500; }
+.assistant { width: 400px; }
+.bubble, #chat-input { font-size: 16px; line-height: 1.6; }
+.bubble { background: #f1f2f5; color: var(--ink); }
+.bubble.user { background: #e3f7f3; }
+.bubble small, .suggestions button { font-size: 14px; }
+.suggestions button { color: var(--ink); }
+#chat-form button { background: var(--bnmc-navy); color: #fff; }
+.toast { background: var(--bnmc-navy); font-size: 15px; border-radius: 10px; }
+dialog { border-radius: 10px; border: 1px solid var(--line); }
+dialog h2 { font-size: 28px; }
+dialog p, .detail-facts { font-size: 16px; }
+dialog label, .request-facts, .request-description, .review-item details,
+.decision-history, dialog .chips label.chip, .chips legend { font-size: 14px; }
+dialog input, dialog select, dialog textarea { border-radius: 8px; border-color: var(--line); font-size: 16px; }
+.review-head small, .decision-history small { font-size: 13px; }
+.status-chip, .reviewer-note b, .count-badge { font-size: 12px; }
+.reviewer-note { font-size: 14px; }
+.update-item b, .update-item span, .update-item small { font-size: 14px; }
+.segmented button, .dest-form input, .dest-form .outline,
+.route-list, .route-actions button, .route-empty, .check-line { font-size: 14px; }
+.route-list li > span, .route-list small, .walk-link, .route-link,
+.route-sub, .image-credit, .image-controls, .image-controls small,
+.card-preview small, .preview-facts, .listing-facts { font-size: 13px; }
+.chip input:checked + span, .segmented button.on { background: var(--bnmc-primary); color: #fff; border-color: var(--bnmc-primary); }
+.review-item .reject { background: #fee9e9; color: #9a252d; }
+.count-badge { background: var(--bnmc-primary); color: #fff; }
+.bnmc-badge { background: var(--bnmc-primary); color: #fff; font: 500 12px var(--bnmc-heading-font); padding: 3px 7px; border-radius: 5px; }
+.marker.parking.bnmc { background: var(--bnmc-primary); box-shadow: 0 0 0 3px var(--bnmc-green),0 3px 8px #0003; }
+.dest-pin { background: var(--bnmc-primary); }
+.form-error { color: #9a252d; }
+@media (max-width: 1200px) {
+  .header { flex-wrap: wrap; height: auto; gap: 12px 24px; padding-top: 16px; padding-bottom: 0; }
+  .header nav { order: 3; width: 100%; justify-content: flex-start; margin: 0; overflow-x: auto; }
+  .nav { height: 48px; flex-shrink: 0; }
+  .header-actions { margin-left: auto; }
+  .tabs { gap: 14px; }
+  .category span { font-size: 15px; }
+}
+@media (max-width: 780px) {
+  .hero { padding: 20px 5%; }
+  .hero h1 { font-size: 32px; letter-spacing: 0; }
+  .hero p { font-size: 16px; }
+  .brand { font-size: 24px; }
+  .brand small { display: none; }
+  .header .nav { font-family: var(--bnmc-heading-font); font-size: 16px; }
+  .header-actions { gap: 10px; }
+  .header-actions .primary { font-size: 14px; padding: 10px 12px; }
+  .header-actions .text-button { font-size: 14px; }
+  .toolbar { overflow: visible; padding: 0; }
+  .tabs { overflow-x: auto; width: 100%; padding: 0 12px; gap: 20px; }
+  .category { flex-shrink: 0; }
+  .category span { font-size: 16px; }
+  .map-panel { height: 380px; min-height: 380px; }
+  .map-label { font-size: 12px; left: 12px; right: 50px; padding: 10px; }
+  .map-label > span:last-child { font-size: 12px; margin-left: 0; }
+  .map-legend { left: 12px; right: 12px; font-size: 12px; gap: 10px; }
+  .recenter { font-size: 14px; }
+  .results-heading h2 { font-size: 24px; }
+  .card { grid-template-columns: 100px minmax(0,1fr); min-height: 220px; gap: 12px; }
+  .card-image { width: 100px; min-height: 190px; }
+  .card h3 { font-size: 20px; }
+  .card .address, .card .facts, .distance, .card .price small { font-size: 14px; }
+  .community-strip h2 { font-size: 24px; }
+  .community-strip p { font-size: 16px; }
+  .community-strip .outline { font-size: 16px; white-space: normal; }
+  .assistant-launch { padding: 10px 13px; }
+  .assistant-launch small { font-size: 12px; }
+  footer { flex-wrap: wrap; }
+}
+@media (max-width: 480px) {
+  .header { padding: 12px 5% 0; }
+  .header-actions { width: 100%; margin-left: 0; justify-content: space-between; }
+  .header-actions .primary { font-size: 15px; }
+  .header-actions .primary::first-letter { font-size: inherit; }
+  .header .updates-button { font-size: 14px !important; gap: 4px; }
+  .updates-button::before { content: none; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 780px) {
+  .hero p br { display: inline; }
+  .search-row select { flex: 1 1 calc(50% - 8px); min-width: 0; padding: 12px 32px 12px 12px; }
+  .search-row .outline { flex: 1 1 calc(50% - 8px); font-size: 15px; }
+}
