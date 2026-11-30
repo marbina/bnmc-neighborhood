@@ -4,6 +4,8 @@ A neighborhood directory for the Buffalo Niagara Medical Campus: approved homes 
 
 Current source version: **0.4.0**. Includes the apartment chat query fix from 0.3.1.
 
+Read [the project status](docs/STATUS.md) and [shared working rules](AGENTS.md) before making changes. Docker builds target Linux amd64 and use a pinned Node base image.
+
 ## Features
 
 - Searchable listings and an interactive map with 0.3, 1 and 3 mile campus radius options.

@@ -31,7 +31,7 @@ def main():
     run('docker','exec','-i',APP,'node','--input-type=module',stdin=(ROOT/'scripts/preflight-community.mjs').read_text())
     stamp=datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')
     image='bnmc-nearby:hospitals-'+stamp;candidate=APP+'-community-check-'+stamp;backup=APP+'-before-community-'+stamp
-    run('docker','build','-t',image,str(ROOT))
+    run('docker','build','--platform','linux/amd64','-t',image,str(ROOT))
     moved=False;stopped=False
     try:
         run('docker','run','-d','--name',candidate,'--env-file',str(ENV),'-e','NOTIFIER_KEY=',image)

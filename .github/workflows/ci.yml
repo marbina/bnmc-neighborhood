@@ -18,3 +18,20 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Build pinned Linux amd64 image
+        run: docker build --platform linux/amd64 -t bnmc-nearby:ci .
+      - name: Check non-root image startup
+        run: |
+          docker run --rm --network none --env DEMO_MODE=true --env PUBLIC_ORIGIN=http://localhost bnmc-nearby:ci node --input-type=module -e '
+            import { createServer } from "./server.mjs";
+            if (process.getuid() === 0) throw Error("Application must run as non-root");
+            const server = createServer();
+            await new Promise(resolve => server.listen(3080, "127.0.0.1", resolve));
+            try {
+              const health = await fetch("http://127.0.0.1:3080/health");
+              if (!health.ok) throw Error("Health check failed");
+              const config = await fetch("http://127.0.0.1:3080/api/config").then(r => r.json());
+              if (config.release_version !== "0.4.0" || config.demo !== true) throw Error("Unexpected configuration");
+              console.log("Pinned image starts as non-root and serves version 0.4.0");
+            } finally { await new Promise(resolve => server.close(resolve)); }
+          '

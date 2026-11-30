@@ -8,7 +8,7 @@ port=3081
 [[ "$stage" == production ]] && port=3080
 name="bnmc-$stage"; image="bnmc-nearby:$release"; env_file="/opt/bnmc/$stage.env"
 test -f "$env_file"
-docker build -t "$image" .
+docker build --platform linux/amd64 -t "$image" .
 # Check the candidate before replacing the running release.
 candidate="$name-candidate"
 if docker inspect "$candidate" >/dev/null 2>&1; then docker rm -f "$candidate"; fi

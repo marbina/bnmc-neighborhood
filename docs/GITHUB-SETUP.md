@@ -4,7 +4,7 @@ This repository holds the BNMC Nearby source. The application runs on the existi
 
 ## Automatic checks
 
-The **Checks** workflow runs on pushes and pull requests. It installs development dependencies, checks JavaScript syntax, runs the application/database/interface tests and the one-time admin reset tool's offline tests. It does not need Supabase, Claude, Mailgun or SSH credentials.
+The **Checks** workflow runs on pushes and pull requests. It installs development dependencies, checks JavaScript syntax, runs the application/database/interface tests and the one-time admin reset tool's offline tests. It also builds the pinned Linux amd64 Docker image and checks non-root startup. It does not need Supabase, Claude, Mailgun or SSH credentials.
 
 ## Deployment remains manual
 
