@@ -14,5 +14,8 @@ console.log('Hospital access point migration 012 is available.');
 const contacts=await fetch(url+'/rest/v1/rpc/hospital_contact_cards',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(10000)});
 if(!contacts.ok)throw Error('Hospital contact preflight failed. Apply supabase/013_hospital_contacts.sql before deploying 0.5.3.');
 console.log('Hospital contact migration 013 is available.');
+const roles=await fetch(url+'/rest/v1/role_audit?select=id&limit=0',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(10000)});
+if(roles.status===404)throw Error('Roles preflight failed. Apply supabase/014_roles_and_anchors.sql before deploying 0.6.0.');
+console.log('Roles and anchors migration 014 is available.');
 
 }

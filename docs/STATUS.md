@@ -55,6 +55,9 @@
 - 0.5.2 merged and deployed 2026-11-30 (pull request #3).
 - 0.5.3: appointed hospital contacts (migration 013). A general approver appoints a signed-in person per hospital; the card shows name, title and organization only; their pin updates are marked in the queue and still independently reviewed (operator's choice, 2026-11-30). Buffalo General layout from the operator: visitors use the main/north entrance, emergency is at the back, parking is on the Ellicott side; exact doors to be placed by the appointed contact.
 
+- 0.5.3 merged (pull request #4). Deployment and migration 013 to be confirmed.
+- 0.6.0: People and roles screen for general approvers (migration 014: `people_and_roles`, `set_approver`, append-only `role_audit`; the last general approver cannot be removed); universities and institutes as a separate directory sharing the hospital record (`kind`), with private drafts for UB Jacobs School and Hauptman-Woodward (operator's choices, 2026-11-30). Conventus and other buildings via the suggestion form.
+
 ## Still requiring live confirmation
 
 - Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.

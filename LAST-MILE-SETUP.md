@@ -81,3 +81,22 @@ Each hospital can have an appointed person (for example from Kaleida facilities)
 5. **What the public sees:** "Entrances and parking maintained by *name, title, organization*, and checked by BNMC staff." Never their email.
 
 Remove a contact from the same staff section; their past approved changes stay.
+
+## 0.6.0: people and roles, universities and institutes
+
+**Database:** run `supabase/013_hospital_contacts.sql` first if you have not yet, then `supabase/014_roles_and_anchors.sql` once. The last two queries list your active approvers and the two new drafts. The installer checks both.
+
+**Roles, in plain terms**
+
+| Role | Who | Can |
+| --- | --- | --- |
+| Contributor | Anyone signed in | Post listings, suggest hospital/institution changes, report problems |
+| Category approver | Added on the People screen with categories ticked | Review listings in those categories (housing, food, events, parking) |
+| General approver | Added with no categories ticked | Review everything, including hospitals and institutions, and manage people and roles |
+| Appointed contact | Appointed from a hospital or institution card | Their entrance/parking updates are labeled in the queue; still reviewed |
+
+**Manage people:** Staff dashboard → **People and roles** (or `#people`). Add a person by their sign-in email (they must have signed in once), choose categories (none = general approver), or switch them inactive. New approvers immediately receive the pending requests in their categories. The last active general approver cannot be removed or narrowed. Every change is logged under **Recent role changes**.
+
+Recommended next step: add a second general approver, so suggestions you submit yourself can be reviewed by someone else.
+
+**Universities and institutes:** a separate **Universities & institutes** button beside **Hospital directory** (or `#institutions`). Same cards, entrance/parking pins, appointed contacts and review; pins show **U** (university), **R** (research) or **B** (other campus institution). Two drafts are waiting in **Hospital requests**: UB Jacobs School of Medicine and Biomedical Sciences (955 Main Street) and Hauptman-Woodward Medical Research Institute (700 Ellicott Street). Their pins come from the campus building list when matched, otherwise an approximate point: check before approving. Roswell Park's draft from 0.4.0 may still be waiting there too. Add Conventus and other buildings with **Suggest a building**.

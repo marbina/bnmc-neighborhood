@@ -2,7 +2,7 @@
 
 A neighborhood directory for the Buffalo Niagara Medical Campus: approved homes and rooms, food, events, parking, and hospital locations. The Node application runs on a DigitalOcean droplet, uses Supabase for accounts and data, and is embedded in the BNMC WordPress page.
 
-Current source version: **0.5.0**: exact hospital entrance/parking points, "use my location" walking origins and bnmc.org embedding. See [LAST-MILE-SETUP.md](LAST-MILE-SETUP.md).
+Current source version: **0.6.0**: people and roles screen, universities and institutes beside hospitals, appointed contacts, exact entrance/parking points and "use my location". See [LAST-MILE-SETUP.md](LAST-MILE-SETUP.md).
 
 Read [the project status](docs/STATUS.md) and [shared working rules](AGENTS.md) before making changes. Docker builds target Linux amd64 and use a pinned Node base image.
 
