@@ -1,13 +1,13 @@
 {
   "name": "bnmc-neighborhood",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
     "test": "node --test server.test.mjs notifier.test.mjs media.test.mjs tests/*.test.mjs",
     "test:db": "node scripts/db-workflow.test.mjs",
-    "check": "node --check server.mjs && node --check supabase-profile.mjs && node --check community.mjs && node --check notifier.mjs && node --check media.mjs && node --check public/app.js && node --check public/neighborhood.js && node --check public/community.js && node --check public/workflow.js && node --check public/getting-around.js && node --check public/listing-fields.js && node --check public/listing-extras.js && node --check chatbot.mjs && node --check public/chatbot.js && node --check hospitals.mjs && node --check public/hospitals.js && node --check public/roles.js"
+    "check": "node --check server.mjs && node --check supabase-profile.mjs && node --check community.mjs && node --check notifier.mjs && node --check media.mjs && node --check public/app.js && node --check public/neighborhood.js && node --check public/community.js && node --check public/workflow.js && node --check public/getting-around.js && node --check public/listing-fields.js && node --check public/listing-extras.js && node --check chatbot.mjs && node --check public/chatbot.js && node --check hospitals.mjs && node --check public/hospitals.js && node --check public/roles.js && node --check public/mobile.js"
   },
   "engines": {
     "node": ">=22.9"
