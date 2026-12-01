@@ -1,0 +1,29 @@
+<!--
+  BNMC Nearby: WordPress Custom HTML block for https://bnmc.org/around-bnmc/ (page ID 28664).
+  Paste the whole file into the page's Custom HTML block, update, then clear the NitroPack cache.
+  - Slims the theme's tall Getwid banner to a title strip that clears the fixed site menu.
+  - iframe: allow="geolocation" lets "Use my location" work inside the frame; height fits the screen.
+  - Script: when the app opens a dialog it asks this page to scroll the frame into view.
+    It only accepts messages from the app's address below.
+  When the app moves to a BNMC hostname, change the address in BOTH the iframe src and the script.
+-->
+<style>
+body.page-id-28664 h1 {
+  font-size: 32px !important;
+  line-height: 1.2 !important;
+}
+/* Around BNMC: slim title strip instead of the tall banner. Raise or lower 130px if the
+   breadcrumb touches the menu or leaves a gap. */
+body.page-id-28664 .wp-block-getwid-section.alignfull .wp-block-getwid-section__wrapper {
+  min-height: 0 !important;
+  height: auto !important;
+  padding-top: 130px !important;
+  padding-bottom: 16px !important;
+}
+body.page-id-28664 .wp-block-getwid-section.alignfull { min-height: 0 !important; }
+</style>
+
+<iframe id="bnmc-nearby" src="https://159-203-143-149.sslip.io/" title="Around BNMC neighborhood map and listings" allow="geolocation" loading="lazy" style="display:block;width:100%;height:calc(100vh - 160px);min-height:640px;border:0;"></iframe>
+<script>
+window.addEventListener('message',function(e){if(e.origin!=='https://159-203-143-149.sslip.io'||!e.data||e.data.type!=='bnmc-nearby:dialog-open')return;var f=document.getElementById('bnmc-nearby');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-130,behavior:'smooth'});});
+</script>

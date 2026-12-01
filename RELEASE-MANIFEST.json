@@ -12,7 +12,7 @@
     "COMMUNITY-UPDATE.md": "aeb77f1c6a5f1b65edf7d0e5af3d87a6910383eeffa56e297693069f47da4fa0",
     "Dockerfile": "e35e5274a674ce4c663a02aa960ef6c791dd93ea84753131e3d4d8e488c51579",
     "HOSPITAL-SETUP.md": "2c0ece986f9acd551dcd40a7e5e4e008153324f98f97fd434036147a9428b840",
-    "LAST-MILE-SETUP.md": "754edb30cfb9f9942705a2ebf10abb2121b0ca09d2297f091eaaa4dde2c8db16",
+    "LAST-MILE-SETUP.md": "e627a2175a21403eb4d53b693c9643351892750bde7f33e6f3176b889206cb81",
     "README.md": "6eb9830c2ecbd7d77b52975ef3fb8939e113c9b5b3a96db9b095c8c1c49cf410",
     "UPSTREAM-SNAPSHOT.json": "c271822e1364e59d2df74ea846f274ea516ae54fc1a1ec5f36acf87a3507be21",
     "admin-reset-password.py": "ee73fec170588ef8db71b2754606fc11c80fd868a9768b47809a3d9e96087822",
@@ -22,7 +22,7 @@
     "docs/PREVIOUS-README.md": "d519242bd5e3897273e40742ca415f08e765aa9d00a3ec3c7e126dbae331e45e",
     "docs/SHARED-SUPABASE.md": "0e2f3429d3f9e5ca18793a6f12e919e2b4f2276a6520f7a9e6148e3a694a3545",
     "docs/SOURCE-COMPARISON.md": "9b9891291419c8deae2b41481b0a7e841e28d49dfff22518efc6511ba72d6c86",
-    "docs/STATUS.md": "28e0b7da2bba541ced6f494fb86c17b977924750dfeeefc950b05a2a556d2f6c",
+    "docs/STATUS.md": "1acabff5018bf0930e7433ce5c5ce80a91c1f25e3afbff7a63d35e9b9d7cae7b",
     "hospitals.mjs": "b013a608084d53dfd3d77466774e21ec9723d0f5b8856ec8df61526a43b7748d",
     "media.mjs": "1205681246f55e09a22d4a8df6586dfe5aaf2ba680dccab800bb95e174267924",
     "media.test.mjs": "9daa40f25faf7b33dcc141010f007a9e16ff36d5555f9bb13cb29bb59c325db3",
@@ -89,6 +89,7 @@
     "tests/manage-people.test.mjs": "664a23938f9d8ffb75e4032ad0e3110269411d9eafe707b21e05afa0c4bd4c04",
     "tests/roles-anchors.test.mjs": "9dd3f17d4a004dca8b5dbec14ae6ad0388d88e0cd7d33328e57761fb6488e7bd",
     "tests/staff-check.test.mjs": "b10805afa421266c5c4576251ae16821cc16737cc0e7f74d08022e0976716556",
-    "tests/test_admin_reset.py": "0d3af1baf61af0937cf4865289bddb9ac57a10b04959d711733dca445e61ac74"
+    "tests/test_admin_reset.py": "0d3af1baf61af0937cf4865289bddb9ac57a10b04959d711733dca445e61ac74",
+    "wordpress/around-bnmc-block.html": "71106f82f8684d46db4518530c43d97b56fc471036bb3547e9b93cc30b5e3559"
   }
 }

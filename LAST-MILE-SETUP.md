@@ -42,24 +42,13 @@ The expected output is `"release_version":"0.5.0"` and `"hospital_access_points"
 
 ## 3. WordPress page (bnmc.org/around-bnmc)
 
-Replace the iframe in the **Custom HTML** block with the following (keep your `<style>` block above it):
+The complete Custom HTML block is kept in [`wordpress/around-bnmc-block.html`](wordpress/around-bnmc-block.html). Paste the whole file into the page's Custom HTML block, update, and clear the NitroPack cache. It:
 
-```html
-<iframe id="bnmc-nearby" src="https://159-203-143-149.sslip.io/" title="Around BNMC neighborhood map and listings" allow="geolocation" loading="lazy" style="display:block;width:100%;height:calc(100vh - 160px);min-height:640px;border:0;"></iframe>
-<script>
-window.addEventListener('message',function(e){
-  if(e.origin!=='https://159-203-143-149.sslip.io'||!e.data||e.data.type!=='bnmc-nearby:dialog-open')return;
-  var f=document.getElementById('bnmc-nearby');
-  window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-130,behavior:'smooth'});
-});
-</script>
-```
+- slims the theme's tall Getwid banner (396 px) to a title strip that clears the fixed menu (adjust `130px` if needed);
+- embeds the app with `allow="geolocation"` (required for "Use my location" in the frame) at screen height, so dialogs are never cut off;
+- scrolls the frame into view when the app opens a dialog (accepts messages only from the app's address).
 
-- `allow="geolocation"` lets phones and browsers offer location inside the frame. Both pages must be HTTPS.
-- The height fits the app to the screen below the BNMC header, so dialogs are never cut off.
-- The small script scrolls the frame into view whenever the app opens a dialog (hospital card, forms). It accepts messages only from the app's address; adjust `130` if the header height differs. If NitroPack or a security plugin strips the script, the app still works; dialogs just may need scrolling.
-
-When the BNMC hostname (an A record such as `nearby.bnmc.org`) is ready, change `src`, the origin in the script, `PUBLIC_ORIGIN` and the TLS certificate together.
+When the BNMC hostname (an A record such as `nearby.bnmc.org`) is ready, change the address in both the iframe `src` and the script, plus `PUBLIC_ORIGIN` and the TLS certificate.
 
 ## 4. Try it
 
