@@ -1,4 +1,5 @@
 import './public/neighborhood.js';
+import {createProfile} from './supabase-profile.mjs';
 export const Neighborhood=globalThis.Neighborhood;
 export function validateReport(b){if(!b||!['unavailable','incorrect','scam','accessibility','duplicate','other'].includes(b.reason)||typeof b.detail!=='string'||b.detail.trim().length<10||b.detail.length>1000||!/^[-0-9a-f]{36}$/.test(b.listing_id||''))throw Error('Choose a reason and explain the problem in 10–1,000 characters.');return {listing_id:b.listing_id,reason:b.reason,detail:b.detail.trim()};}
 export function validateReportDecision(b){if(!['investigating','resolved','dismissed'].includes(b.status)||typeof b.resolution!=='string'||b.resolution.trim().length<5||b.resolution.length>1000||typeof b.hide_listing!=='boolean')throw Error('Choose a status and provide a response of 5–1,000 characters.');if(b.hide_listing&&b.status!=='resolved')throw Error('Resolve the report when removing a listing.');return {status:b.status,resolution:b.resolution.trim(),hide_listing:b.hide_listing};}
@@ -17,7 +18,8 @@ export async function communityRoutes({path,req,send,body,sb,bearer}){
 
 export function startExpiryWorker(env=process.env){
  if(env.DEMO_MODE==='true'||!env.NOTIFIER_KEY||!env.SUPABASE_URL||!env.SUPABASE_PUBLISHABLE_KEY)return null;
+ const profile=createProfile(env);
  let busy=false;
- const tick=async()=>{if(busy)return;busy=true;try{const r=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/queue_expiry_notices',{method:'POST',headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:env.NOTIFIER_KEY}),signal:AbortSignal.timeout(10000)});if(!r.ok)console.warn('Expiration reminders could not be queued. Check migration 009 and notifier configuration.');}catch{console.warn('Expiration reminder service unavailable.');}finally{busy=false;}};
+ const tick=async()=>{if(busy)return;busy=true;try{const r=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/queue_expiry_notices',{method:'POST',headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json',...await profile.headers('/rest/v1/rpc/queue_expiry_notices','POST')},body:JSON.stringify({p_key:env.NOTIFIER_KEY}),signal:AbortSignal.timeout(10000)});if(!r.ok)console.warn('Expiration reminders could not be queued. Check migration 009 and notifier configuration.');}catch{console.warn('Expiration reminder service unavailable.');}finally{busy=false;}};
  tick();const timer=setInterval(tick,5*60*1000);timer.unref();return timer;
 }

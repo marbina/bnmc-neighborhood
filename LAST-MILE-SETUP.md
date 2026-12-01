@@ -104,3 +104,21 @@ Recommended next step: add a second general approver, so suggestions you submit 
 ## 0.6.1: BNMC staff check (shared Supabase project)
 
 The Supabase project is shared with another application, which defines its own `public.is_staff()`. Leave that function alone. Run `supabase/015_bnmc_staff_check.sql` once (safe to repeat): it adds `bnmc_is_staff()` and points BNMC's two staff-only functions at it. The final check should list `is_staff` with `other_app_version = true`, and `moderator_dashboard` and `set_listing_image` with `uses_bnmc_check = true`. Then deploy 0.6.1; the installer checks for 015.
+
+## 0.7.0: BNMC in its own schema (one shared Supabase project)
+
+Why and how: [docs/SHARED-SUPABASE.md](docs/SHARED-SUPABASE.md). In order:
+
+1. **Deploy 0.7.0** (installer as usual). It still uses `public`, because `bnmc` does not exist yet; the site behaves exactly as before.
+2. **Backup:** Supabase → Database → Backups (or note the latest daily backup time).
+3. **Run `supabase/016_bnmc_schema.sql` once** in the SQL Editor. Expected check: `bnmc tables` 19, `bnmc functions` about 46, `BNMC tables left in public` 0, `function bodies still naming public…` 0, `other app is_staff still in public` true. Running it again only prints "already in the bnmc schema".
+4. **Expose the schema:** Supabase → Settings → API → Exposed schemas (Data API) → add `bnmc` → Save. Between steps 3 and 4 the site cannot read BNMC data, so do them back to back (about a minute).
+5. **Check:** within a minute the app switches to `bnmc` by itself. Hard-refresh; listings, hospitals, Staff dashboard and People and roles should work. To force it immediately, restart: `ssh root@159.203.143.149 'docker restart bnmc-staging'`.
+
+**Undo:** run `supabase/rollback/016_bnmc_schema_rollback.sql`; the app returns to `public` by itself within ten minutes (or restart it), then remove `bnmc` from Exposed schemas.
+
+Also new: adding someone who has no account now says so and explains how to create it (Supabase → Authentication → Add user, tick Auto Confirm).
+
+## Managing people with SQL (`scripts/manage-people.sql`)
+
+For a handful of approvers, edit the list at the top of `scripts/manage-people.sql` and run the whole file in the SQL Editor. Roles: `admin` (general approver), `approver` (with `categories`), `contact` (with `building`), `contributor`, `remove`. It creates missing accounts with the temporary password given, matches roles to the list, logs each change, refuses to leave the site without an admin, and works before and after migration 016. The table at the end shows everyone's role. The People and roles screen does the same for one person at a time.

@@ -19,6 +19,9 @@ export function validateAccessPoints(list){
   return {id:a.id,kind:a.kind,name,lat:a.lat,lng:a.lng,level:level.trim(),notes:notes.trim()};
  });
 }
+// Messages raised on purpose by BNMC's database functions that are safe to show staff as-is.
+const FRIENDLY=[/^No account uses that email\./,/^Keep at least one active general approver\./,/^Enter a display name/,/^Choose housing, food, events or parking/,/^Provide a name/,/^Hospital not found$/];
+const friendly=m=>typeof m==='string'&&FRIENDLY.some(r=>r.test(m))?(/^No account uses that email/.test(m)?'No account uses that email. Create it in Supabase → Authentication → Add user (tick Auto Confirm), or ask the person to sign in once, then try again.':m):null;
 export function safeWebsite(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&Boolean(u.hostname)&&value.length<=500;}catch{return false;}}
 export function validateHospital(p){
  if(!p||typeof p!=='object'||Array.isArray(p))throw error('Invalid hospital information.');
@@ -77,7 +80,7 @@ export async function hospitalRoutes({path,req,send,body,sb,bearer,publicRead=fa
  }
  if(path==='/api/hospital-contacts'&&req.method==='POST'){
   const c=validateContact(await body());
-  let id;try{id=await sb('/rest/v1/rpc/appoint_hospital_contact',{method:'POST',token:bearer,body:{p_hospital:c.hospital_id,p_email:c.email,p_name:c.display_name,p_title:c.title,p_org:c.organization}});}catch(e){if(e.upstream===400)throw error('Could not appoint this person. Check the email, and ask them to sign in to the site once first.');throw e;}send(201,{id});return true;
+  let id;try{id=await sb('/rest/v1/rpc/appoint_hospital_contact',{method:'POST',token:bearer,body:{p_hospital:c.hospital_id,p_email:c.email,p_name:c.display_name,p_title:c.title,p_org:c.organization}});}catch(e){if(e.upstream===400)throw error(friendly(e.dbMessage)||'Could not appoint this person. Check the email and try again.');throw e;}send(201,{id});return true;
  }
  // People & roles: general approvers only (enforced again in the database).
  if(path==='/api/people'&&req.method==='GET'){send(200,await sb('/rest/v1/rpc/people_and_roles',{method:'POST',token:bearer,body:{}}));return true;}
@@ -88,7 +91,7 @@ export async function hospitalRoutes({path,req,send,body,sb,bearer,publicRead=fa
   const cats=p.categories??[];if(!Array.isArray(cats)||cats.some(c=>!['housing','food','events','parking'].includes(c)))throw error('Choose housing, food, events or parking, or none for a general approver.');
   if(typeof p.is_active!=='boolean')throw error('Choose active or inactive.');
   try{await sb('/rest/v1/rpc/set_approver',{method:'POST',token:bearer,body:{p_email:email,p_name:name,p_categories:[...new Set(cats)],p_active:p.is_active}});}
-  catch(e){if(e.upstream===400)throw error('Could not save. The person must have signed in to the site once, and at least one active general approver must remain.');throw e;}
+  catch(e){if(e.upstream===400)throw error(friendly(e.dbMessage)||'Could not save. Check the email and try again.');throw e;}
   send(200,{ok:true});return true;
  }
  const contact=path.match(/^\/api\/hospital-contacts\/([0-9a-f-]{36})$/);

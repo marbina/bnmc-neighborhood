@@ -19,7 +19,7 @@ test('014 on the full migration chain: roles are managed safely and anchors are 
   for(const [k,v] of Object.entries(U))await q('insert into auth.users values($1,$2)',[v,k+'@example.com']);
   await q("insert into approvers(user_id,display_name,categories) values($1,'Sam','{}')",[U.sam]);
   await q("insert into reference_places(id,kind,name,lat,lng) values('ub-jacobs','building','UB Jacobs School of Medicine and Biomedical Sciences',42.8996,-78.8702)");
-  for(const f of files.filter(f=>f>='010'))await db.exec(await readFile(new URL('../supabase/'+f,import.meta.url),'utf8'));
+  for(const f of files.filter(f=>f>='010'&&f<'016'))await db.exec(await readFile(new URL('../supabase/'+f,import.meta.url),'utf8'));
   // Anchor drafts are private, typed, and use the campus building pin when one matches.
   const drafts=await as('sam',()=>q("select payload from hospital_requests where status='pending' and payload ? 'kind' order by payload->>'name'"));
   assert.deepEqual(drafts.map(d=>d.payload.kind),['research','university']);

@@ -61,6 +61,10 @@
 - 0.6.0 deployed 2026-11-30 (pull request #5).
 - **Shared-project conflict found 2026-11-30:** the live `public.is_staff()` belongs to another application in the same Supabase project (`select coalesce(public.my_role() in ('admin','pm','design','sales'), false)`), so BNMC approvers were reported as non-staff (`/api/me` gave `staff:false, parking_staff:true` for smarrazzo@bnmc.org). Do not replace `is_staff()`; that would change the other application's permissions. 0.6.1 adds `015_bnmc_staff_check.sql` (`bnmc_is_staff()`, and rewires `set_listing_image` and `moderator_dashboard`) and the server uses it. Long-term: move BNMC to its own Supabase project.
 
+- 0.6.1 deployed 2026-11-30 (pull request #6); smarrazzo@bnmc.org confirmed as an active general approver.
+- Decision 2026-11-30: keep **one Supabase project** as the base for all applications, each in its own schema; one agent works on this code. Inventory and rules: `docs/SHARED-SUPABASE.md`.
+- 0.7.0 prepared (not yet deployed): migration 016 moves BNMC to `bnmc` (with rollback script); the app detects the schema and works with either; tests cover the full 001–016 chain beside stand-ins for the other applications, plus rollback; guardrail test blocks future migrations from writing to `public`. Clearer People-and-roles errors (e.g. Sarah Warner had no account yet).
+
 ## Still requiring live confirmation
 
 - Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.
