@@ -46,7 +46,7 @@ test('HTTP chat is public read only, validates origin, never exposes key, and le
  await new Promise(r=>db.listen(0,'127.0.0.1',r));
  const app=createServer({SUPABASE_URL:'http://127.0.0.1:'+db.address().port,SUPABASE_PUBLISHABLE_KEY:'publishable',ANTHROPIC_API_KEY:'never-public',DEMO_MODE:'false'});await new Promise(r=>app.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+app.address().port;
  try{
-  const config=await originalFetch(base+'/api/config').then(r=>r.json());assert.equal(config.release_version,'0.6.0');assert.equal(config.chat.enabled,true);assert.ok(!JSON.stringify(config).includes('never-public'));
+  const config=await originalFetch(base+'/api/config').then(r=>r.json());assert.equal(config.release_version,'0.6.1');assert.equal(config.chat.enabled,true);assert.ok(!JSON.stringify(config).includes('never-public'));
   assert.equal((await originalFetch(base+'/api/chat',{method:'POST',headers:{Origin:'https://evil.test'},body:'{"message":"hello"}'})).status,403);
   assert.equal((await originalFetch(base+'/api/chat',{method:'POST',body:'{"message":""}'})).status,400);
   const response=await originalFetch(base+'/api/chat',{method:'POST',headers:{Authorization:'Bearer private-user-token'},body:JSON.stringify({message:'Find a furnished apartment'})});assert.equal(response.status,200);assert.equal((await response.json()).listings.length,1);assert.ok(dbCalls.every(c=>!c.auth));

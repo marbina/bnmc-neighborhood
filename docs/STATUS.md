@@ -58,6 +58,9 @@
 - 0.5.3 merged (pull request #4). Deployment and migration 013 to be confirmed.
 - 0.6.0: People and roles screen for general approvers (migration 014: `people_and_roles`, `set_approver`, append-only `role_audit`; the last general approver cannot be removed); universities and institutes as a separate directory sharing the hospital record (`kind`), with private drafts for UB Jacobs School and Hauptman-Woodward (operator's choices, 2026-11-30). Conventus and other buildings via the suggestion form.
 
+- 0.6.0 deployed 2026-11-30 (pull request #5).
+- **Shared-project conflict found 2026-11-30:** the live `public.is_staff()` belongs to another application in the same Supabase project (`select coalesce(public.my_role() in ('admin','pm','design','sales'), false)`), so BNMC approvers were reported as non-staff (`/api/me` gave `staff:false, parking_staff:true` for smarrazzo@bnmc.org). Do not replace `is_staff()`; that would change the other application's permissions. 0.6.1 adds `015_bnmc_staff_check.sql` (`bnmc_is_staff()`, and rewires `set_listing_image` and `moderator_dashboard`) and the server uses it. Long-term: move BNMC to its own Supabase project.
+
 ## Still requiring live confirmation
 
 - Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.

@@ -17,5 +17,8 @@ console.log('Hospital contact migration 013 is available.');
 const roles=await fetch(url+'/rest/v1/role_audit?select=id&limit=0',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(10000)});
 if(roles.status===404)throw Error('Roles preflight failed. Apply supabase/014_roles_and_anchors.sql before deploying 0.6.0.');
 console.log('Roles and anchors migration 014 is available.');
+const staffFn=await fetch(url+'/rest/v1/rpc/bnmc_is_staff',{method:'POST',headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
+if(staffFn.status===404)throw Error('Staff check preflight failed. Apply supabase/015_bnmc_staff_check.sql before deploying 0.6.1.');
+console.log('BNMC staff check migration 015 is available.');
 
 }
