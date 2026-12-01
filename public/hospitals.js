@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  const N=window.Neighborhood,q=s=>document.querySelector(s);
- let hospitals=[],hospitalLayer=null,loadError='',demoRequests=[];
+ let hospitals=[],hospitalLayer=null,pointLayer=null,loadError='',demoRequests=[];
  const e=escape;
  const date=v=>v?new Date(v).toLocaleDateString('en-US',{timeZone:'America/New_York'}):'Not verified';
  const center={lat:CENTER[0],lng:CENTER[1]};
@@ -21,11 +21,12 @@
  function pointOrigin(h,a){const select=q('#walk-origin'),id='hospital/'+h.id+'/'+a.id;if(!select)return;if(![...select.options].some(o=>o.value===id))window.communityUI?.registerHospitalOrigins(hospitals.flatMap(originsFor));select.value=id;select.dispatchEvent(new Event('change'));}
  function markers(){
   if(!map||!window.L?.layerGroup)return;
-  if(!hospitalLayer)hospitalLayer=L.layerGroup().addTo(map);hospitalLayer.clearLayers();
-  for(const h of hospitals.filter(h=>N.meters(center,h)<=searchRadius)){
+  if(!hospitalLayer){hospitalLayer=L.layerGroup().addTo(map);pointLayer=L.layerGroup();const zoom=()=>{if(map.getZoom()>=16)pointLayer.addTo(map);else pointLayer.remove();};map.on('zoomend',zoom);zoom();}hospitalLayer.clearLayers();pointLayer.clearLayers();
+  // Hospitals are landmarks: always shown (the API already limits them to three miles).
+  for(const h of hospitals){
    const icon=L.divIcon({html:'<div class="hospital-marker" aria-label="Hospital">H</div>',className:'',iconSize:[32,32],iconAnchor:[16,16]});
-   const marker=L.marker([h.lat,h.lng],{icon}).addTo(hospitalLayer);const label=document.createElement('span');label.textContent=h.name;marker.bindTooltip(label);marker.on('click',()=>open(h.id));
-   for(const a of h.access_points||[]){const k=KINDS[a.kind]||KINDS.other;const point=L.marker([a.lat,a.lng],{icon:L.divIcon({html:`<div class="access-marker kind-${e(a.kind)}" aria-label="${e(k[0])}">${e(k[1])}</div>`,className:'',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(hospitalLayer);const tip=document.createElement('span');tip.textContent=pointLabel(h,a)+' · '+k[0];point.bindTooltip(tip);point.on('click',()=>open(h.id));}
+   const marker=L.marker([h.lat,h.lng],{icon,zIndexOffset:800,title:h.name}).addTo(hospitalLayer);const label=document.createElement('span');label.textContent=h.name;marker.bindTooltip(label);marker.on('click',()=>open(h.id));
+   for(const a of h.access_points||[]){const k=KINDS[a.kind]||KINDS.other;const point=L.marker([a.lat,a.lng],{icon:L.divIcon({html:`<div class="access-marker kind-${e(a.kind)}" aria-label="${e(k[0])}">${e(k[1])}</div>`,className:'',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:900}).addTo(pointLayer);const tip=document.createElement('span');tip.textContent=pointLabel(h,a)+' · '+k[0];point.bindTooltip(tip);point.on('click',()=>open(h.id));}
   }
  }
  async function load(){
@@ -42,9 +43,11 @@
   q('#hospital-actions').append(action('Nearby parking',()=>near(h,'parking')),action('Nearby apartments',()=>near(h,'apartments')),action('Use as walking origin',()=>{walkingOrigin(h);q('#modal').close();toast('Walking origin updated.');}),action('Suggest a correction',()=>form(h)),action('Report incorrect information',()=>report(h)),action('Request removal',()=>report(h,'unpublish')));
   for(const a of h.access_points||[]){const li=[...document.querySelectorAll('#modal-body .access-points [data-point]')].find(x=>x.dataset.point===a.id)?.querySelector('div');if(!li)continue;const row=document.createElement('div');row.className='community-actions';const link=document.createElement('a');link.className='outline';link.target='_blank';link.rel='noopener noreferrer';const from=window.communityUI?.origin?.();link.href=`https://www.google.com/maps/dir/?api=1${from?`&origin=${from.lat},${from.lng}`:''}&destination=${a.lat},${a.lng}&travelmode=walking`;link.textContent='Directions to here';row.append(link,action('Walk from here',()=>{pointOrigin(h,a);q('#modal').close();toast('Walking origin: '+pointLabel(h,a));}));li.append(row);}
  }
+ // Zoom the main map to the approved hospitals; entrance and parking pins appear from zoom 16.
+ function showOnMap(){if(!map||!window.L)return;const pts=hospitals.flatMap(h=>[[h.lat,h.lng],...(h.access_points||[]).map(a=>[a.lat,a.lng])]);if(!pts.length){toast('No approved hospitals yet. Approve them under Staff dashboard → Hospital requests.');return;}q('#map')?.scrollIntoView({behavior:'smooth',block:'center'});if(pts.length===1)map.setView(pts[0],17);else map.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:17});}
  async function directory(){
   await load();modal(`<div class="eyebrow">AROUND BNMC</div><h2>Hospital directory</h2><p>Approved hospital locations within the selected ${e(radiusText())} campus radius. Use official hospital websites for current visitor information.</p><div class="community-actions" id="hospital-directory-actions"></div><label>Search hospitals<input id="hospital-search" type="search" placeholder="Name, former name or address"></label><div id="hospital-results"></div>`);
-  q('#hospital-directory-actions').append(action('Suggest a hospital',()=>form()),action('My hospital requests',()=>queue(true)));
+  q('#hospital-directory-actions').append(action('Show on map',()=>{q('#modal').close();showOnMap();}),action('Suggest a hospital',()=>form()),action('My hospital requests',()=>queue(true)));
   if(staff||config.demo)q('#hospital-directory-actions').append(action('Review hospital requests',()=>queue(false)));
   const render=()=>{const text=q('#hospital-search').value.toLowerCase().trim();const items=hospitals.filter(h=>N.meters(center,h)<=searchRadius&&[h.name,h.address,...h.aliases||[]].join(' ').toLowerCase().includes(text));q('#hospital-results').innerHTML=loadError?`<p role="alert">${e(loadError)}</p>`:items.length?items.map(h=>`<article class="review-item"><h3>${e(h.name)}</h3><p>${e(h.address)}</p><p>Last verified ${e(date(h.last_verified_at))}</p><button class="outline" data-hospital="${e(h.id)}">View hospital</button></article>`).join(''):'<p>No approved hospital entries match this search and radius. Initial drafts need staff approval before appearing here.</p>';q('#hospital-results').querySelectorAll('[data-hospital]').forEach(b=>b.onclick=()=>open(b.dataset.hospital));};q('#hospital-search').oninput=render;render();
  }
@@ -92,10 +95,10 @@
  const renderBase=render;render=function(...args){const result=renderBase(...args);markers();return result;};
  const regularAsk=ask;
  ask=function(prompt){if((config.demo||!config.chat?.enabled)&&/hospital|oishei|golisano|roswell|buffalo general|\bgvi\b|gates vascular/i.test(prompt)&&!/(apartment|housing|parking|food|event)/i.test(prompt)){chatBubble(prompt,true);const bubble=chatBubble('Browse the approved hospital directory for locations, official websites and visitor information.');bubble.append(action('Open hospital directory',directory));return;}return regularAsk(prompt);};
- window.HospitalUI={directory,open,form,report,queue,load,origins:()=>hospitals.flatMap(originsFor)};
+ window.HospitalUI={directory,open,form,report,queue,load,showOnMap,origins:()=>hospitals.flatMap(originsFor)};
  Object.assign(UPDATE_TEXT,{hospital_review:n=>['Hospital review needed',n.message],hospital_update:n=>['Hospital request updated',n.message]});
  const updatesBase=updatesScreen;updatesScreen=async function(){await updatesBase();document.querySelectorAll('[data-kind=hospital_review]').forEach(b=>b.onclick=()=>queue(false));document.querySelectorAll('[data-kind=hospital_update]').forEach(b=>b.onclick=()=>queue(true));};q('#updates').onclick=updatesScreen;
- async function setup(){await load();const toolbar=q('.community-tools');if(toolbar)toolbar.append(action('Hospital directory',directory));const legend=q('.map-legend');if(legend){const span=document.createElement('span');span.textContent='H Hospitals';legend.append(span);}const suggestions=q('.suggestions');if(suggestions)suggestions.append(action('Find hospitals near campus',()=>ask('Show hospitals near campus')));if(location.hash==='#hospitals')directory();if(location.hash==='#hospital-review')queue(false);if(location.hash==='#my-hospital-requests')queue(true);}
+ async function setup(){await load();const toolbar=q('.community-tools');if(toolbar)toolbar.append(action('Hospital directory',directory));const legend=q('.map-legend');if(legend){const b=document.createElement('button');b.type='button';b.className='text-button legend-hospitals';b.textContent='H Hospitals';b.title='Zoom to hospitals and their entrances';b.onclick=showOnMap;legend.append(b);}const suggestions=q('.suggestions');if(suggestions)suggestions.append(action('Find hospitals near campus',()=>ask('Show hospitals near campus')));if(location.hash==='#hospitals')directory();if(location.hash==='#hospital-review')queue(false);if(location.hash==='#my-hospital-requests')queue(true);}
  window.addEventListener('hashchange',()=>{if(location.hash==='#hospitals')directory();if(location.hash==='#hospital-review')queue(false);if(location.hash==='#my-hospital-requests')queue(true);});
  (window.appReady||Promise.resolve()).then(setup);
 })();

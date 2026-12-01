@@ -20,3 +20,4 @@
 .you-marker{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
 .chat-listing.access-link{display:block;font-size:.9em;margin-left:1rem;text-decoration:none}
 #use-my-location{white-space:nowrap}
+.legend-hospitals{font:inherit;color:inherit;padding:0;border:0;background:none;text-decoration:underline;cursor:pointer}
