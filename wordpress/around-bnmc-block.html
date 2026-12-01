@@ -1,29 +1,43 @@
 <!--
   BNMC Nearby: WordPress Custom HTML block for https://bnmc.org/around-bnmc/ (page ID 28664).
   Paste the whole file into the page's Custom HTML block, update, then clear the NitroPack cache.
-  - Slims the theme's tall Getwid banner to a title strip that clears the fixed site menu.
+  - Shrinks the theme's tall Getwid banner to the breadcrumb only, placed just under the menu on any
+    screen size (a small script measures the menu); the page title stays for screen readers.
   - iframe: allow="geolocation" lets "Use my location" work inside the frame; height fits the screen.
   - Script: when the app opens a dialog it asks this page to scroll the frame into view.
     It only accepts messages from the app's address below.
   When the app moves to a BNMC hostname, change the address in BOTH the iframe src and the script.
 -->
 <style>
-body.page-id-28664 h1 {
-  font-size: 32px !important;
-  line-height: 1.2 !important;
-}
-/* Around BNMC: slim title strip instead of the tall banner. Raise or lower 130px if the
-   breadcrumb touches the menu or leaves a gap. */
+/* Around BNMC: menu + breadcrumb only, tight on phone and desktop */
+body.page-id-28664 .wp-block-getwid-section.alignfull { min-height: 0 !important; }
 body.page-id-28664 .wp-block-getwid-section.alignfull .wp-block-getwid-section__wrapper {
   min-height: 0 !important;
   height: auto !important;
-  padding-top: 130px !important;
-  padding-bottom: 16px !important;
+  padding-top: 100px !important;   /* fallback; the script below fits it to the menu */
+  padding-bottom: 8px !important;
 }
-body.page-id-28664 .wp-block-getwid-section.alignfull { min-height: 0 !important; }
+/* Hide the big page title (kept for screen readers) */
+body.page-id-28664 .wp-block-getwid-section.alignfull h1 {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  overflow: hidden !important; clip: rect(0 0 0 0) !important; margin: 0 !important; padding: 0 !important;
+}
 </style>
 
-<iframe id="bnmc-nearby" src="https://159-203-143-149.sslip.io/" title="Around BNMC neighborhood map and listings" allow="geolocation" loading="lazy" style="display:block;width:100%;height:calc(100vh - 160px);min-height:640px;border:0;"></iframe>
+<iframe id="bnmc-nearby" src="https://159-203-143-149.sslip.io/" title="Around BNMC neighborhood map and listings" allow="geolocation" loading="lazy" style="display:block;width:100%;height:calc(100vh - 120px);min-height:640px;border:0;"></iframe>
 <script>
-window.addEventListener('message',function(e){if(e.origin!=='https://159-203-143-149.sslip.io'||!e.data||e.data.type!=='bnmc-nearby:dialog-open')return;var f=document.getElementById('bnmc-nearby');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-130,behavior:'smooth'});});
+(function(){
+  /* Put the breadcrumb just below the site menu, whatever its height on this screen. */
+  function fit(){
+    var w=document.querySelector('body.page-id-28664 .wp-block-getwid-section.alignfull .wp-block-getwid-section__wrapper');
+    var h=document.querySelector('.site-header, header.wp-block-template-part, body > header, header');
+    if(!w||!h)return;
+    var gap=(h.getBoundingClientRect().bottom+window.scrollY)-(w.getBoundingClientRect().top+window.scrollY);
+    if(gap>0&&gap<300)w.style.setProperty('padding-top',(gap+4)+'px','important');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fit);else fit();
+  window.addEventListener('load',fit);window.addEventListener('resize',fit);
+  /* Scroll the map into view when it opens a dialog. */
+  window.addEventListener('message',function(e){if(e.origin!=='https://159-203-143-149.sslip.io'||!e.data||e.data.type!=='bnmc-nearby:dialog-open')return;var f=document.getElementById('bnmc-nearby');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-110,behavior:'smooth'});});
+})();
 </script>

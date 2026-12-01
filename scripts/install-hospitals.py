@@ -10,7 +10,7 @@ def run(*args,capture=False,stdin=None):
     return subprocess.run(args,check=True,text=True,input=stdin,stdout=subprocess.PIPE if capture else None).stdout
 
 def healthy(name):
-    code="fetch('http://127.0.0.1:3080/api/config').then(async r=>process.exit(r.ok&&(await r.json()).release_version==='0.7.0'?0:1)).catch(()=>process.exit(1))"
+    code="fetch('http://127.0.0.1:3080/api/config').then(async r=>process.exit(r.ok&&(await r.json()).release_version==='0.7.1'?0:1)).catch(()=>process.exit(1))"
     for _ in range(25):
         if subprocess.run(['docker','exec',name,'node','-e',code],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:return True
         time.sleep(1)
@@ -41,7 +41,7 @@ def main():
         run('docker','rename',APP,backup);moved=True
         run('docker','run','-d','--name',APP,'--restart','unless-stopped','--env-file',str(ENV),'-p','127.0.0.1:3081:3080',image)
         if not healthy(APP):raise RuntimeError('The replacement did not become healthy.')
-        print('BNMC Nearby 0.7.0 update is running at https://159-203-143-149.sslip.io/')
+        print('BNMC Nearby 0.7.1 update is running at https://159-203-143-149.sslip.io/')
         print('Review it inside https://bnmc.org/around-bnmc/ with contributor and approver accounts.')
         print('Prior container retained: '+backup)
         print('Rollback commands (if no subsequent deployment has occurred):')

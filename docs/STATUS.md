@@ -66,6 +66,7 @@
 - 0.7.0 prepared (not yet deployed): migration 016 moves BNMC to `bnmc` (with rollback script); the app detects the schema and works with either; tests cover the full 001–016 chain beside stand-ins for the other applications, plus rollback; guardrail test blocks future migrations from writing to `public`. Clearer People-and-roles errors (e.g. Sarah Warner had no account yet).
 
 - 2026-12-01: 0.7.0 deployed; 016 applied after the 08:40 UTC Supabase backup; `bnmc` added to Data API → Exposed schemas (new schemas are not exposed by default; without it the app could not read its data). Site verified reading from `bnmc`. Sarah Warner added as a second general approver.
+- 0.7.1: the app hides its own footer when embedded (bnmc.org has its own).
 - WordPress block for bnmc.org/around-bnmc saved in `wordpress/around-bnmc-block.html` (slim banner, geolocation iframe, dialog scroll helper).
 
 ## Still requiring live confirmation
