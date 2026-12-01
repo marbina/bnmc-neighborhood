@@ -52,6 +52,9 @@
 - 0.5.1 deployed 2026-11-30 (`release_version` 0.5.1). Two hospitals approved: Buffalo General / Gates and Golisano Children's. No access points yet.
 - 0.5.2: simpler hospital card (directions, website and call first; entrances and parking next; visitor/accessibility details and corrections collapsed; "↗ opens in a new tab"); dialog close button stays visible; click outside closes; inside the bnmc.org iframe the app asks the host page to scroll the frame into view (WordPress snippet in `LAST-MILE-SETUP.md`).
 
+- 0.5.2 merged and deployed 2026-11-30 (pull request #3).
+- 0.5.3: appointed hospital contacts (migration 013). A general approver appoints a signed-in person per hospital; the card shows name, title and organization only; their pin updates are marked in the queue and still independently reviewed (operator's choice, 2026-11-30). Buffalo General layout from the operator: visitors use the main/north entrance, emergency is at the back, parking is on the Ellicott side; exact doors to be placed by the appointed contact.
+
 ## Still requiring live confirmation
 
 - Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.
@@ -63,7 +66,7 @@
 ## Next work
 
 1. Deploy 0.5.0 and add Buffalo General's access points; approval needs a general approver other than the submitter (a second general approver, or hospital staff submitting with their own accounts).
-2. Hospital-scoped staff membership: staff propose changes only for their hospital; independent BNMC general approvers verify. Enforce scope and revision checks in database functions/RLS as well as the server. (Not in 0.5.0: today any signed-in user may propose, and every change is reviewed.)
+2. Done in 0.5.3 as appointed contacts (any signed-in user may still suggest; contacts are labeled and highlighted).
 3. Optional dedicated "skywalk/connection" point type and parking-to-entrance search. Do not claim indoor, accessible or skywalk routing without verified connectivity data; walking times remain outdoor estimates.
 4. Verify the WordPress iframe and parent permissions in the operator's browser.
 5. Configure email and protected software releases separately, with explicit approval for production changes.

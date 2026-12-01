@@ -69,3 +69,15 @@ When the BNMC hostname (an A record such as `nearby.bnmc.org`) is ready, change 
 4. Ask the guide "Where is the emergency entrance at Buffalo General?", then "parking near me".
 
 Note: smarrazzo@bnmc.org is currently the only general approver. Hospital edits submitted by that account need a second general approver. Edits submitted by hospital staff with their own accounts can be approved by smarrazzo@bnmc.org. Listing approvals are unaffected.
+
+## 0.5.3: appointed hospital contacts
+
+Each hospital can have an appointed person (for example from Kaleida facilities) who looks after its entrance and parking pins.
+
+1. **Database:** run `supabase/013_hospital_contacts.sql` once in the Supabase SQL Editor. The last query should return no rows and no error. Deploy 0.5.3 as usual; the installer checks that 013 is present.
+2. **Ask the person to sign in once** at the site with their work email (a password or code is set up the usual way).
+3. **Appoint them:** as a general BNMC approver, open the hospital card → **Appointed contact (BNMC staff only)** → enter their sign-in email, the name to show, title and organization → **Appoint contact**. They get a notification.
+4. **What they see:** on that hospital's card, an **Update entrances and parking** button. Their suggestions go to **Hospital requests** marked **From appointed hospital contact**; you check the pins and approve. Nothing is public before approval.
+5. **What the public sees:** "Entrances and parking maintained by *name, title, organization*, and checked by BNMC staff." Never their email.
+
+Remove a contact from the same staff section; their past approved changes stay.

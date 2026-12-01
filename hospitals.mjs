@@ -33,7 +33,18 @@ export function validateHospital(p){
  return clean;
 }
 export function publicHospitals(rows){return rows.filter(r=>r.is_published===true&&r.data&&Number.isFinite(r.data.lat)&&Number.isFinite(r.data.lng)&&N.meters(CENTER,r.data)<=4828.032).map(r=>({id:r.id,revision:r.revision,...r.data,last_verified_at:r.last_verified_at}));}
-export async function readHospitals(sb){return publicHospitals(await sb('/rest/v1/hospitals?is_published=eq.true&select=id,data,revision,is_published,last_verified_at&order=id&limit=1000'));}
+export async function readHospitals(sb){
+ const [rows,contacts]=await Promise.all([sb('/rest/v1/hospitals?is_published=eq.true&select=id,data,revision,is_published,last_verified_at&order=id&limit=1000'),sb('/rest/v1/rpc/hospital_contact_cards').catch(()=>[])]);
+ const cards=Array.isArray(contacts)?contacts:[];
+ return publicHospitals(rows).map(h=>({...h,maintained_by:cards.filter(c=>c.hospital_id===h.id).map(c=>({name:String(c.display_name),title:String(c.title||''),organization:String(c.organization||'')}))}));
+}
+export function validateContact(p){
+ if(!p||typeof p!=='object'||!uuid.test(p.hospital_id||''))throw error('Choose a hospital.');
+ const out={hospital_id:p.hospital_id};
+ for(const [k,max,req] of [['email',254,true],['display_name',100,true],['title',100,false],['organization',120,false]]){const v=p[k]??'';if(typeof v!=='string'||v.trim().length>max||req&&!v.trim())throw error(k==='email'?'Enter the person\'s sign-in email.':k==='display_name'?'Enter the name to show on the card.':'Shorten the '+k+'.');out[k]=v.trim();}
+ if(!/^\S+@\S+\.\S+$/.test(out.email))throw error('Enter the person\'s sign-in email.');
+ return out;
+}
 export const hospitalOrigins=items=>items.flatMap(h=>[{id:'hospital/'+h.id,name:h.name,aliases:h.aliases,lat:h.lat,lng:h.lng},...(h.access_points||[]).map(a=>({id:'hospital/'+h.id+'/'+a.id,name:h.name+' · '+a.name+(a.level?' (level '+a.level+')':''),aliases:[],kind:a.kind,lat:a.lat,lng:a.lng}))]);
 // Access points nearest the origin first; a requested kind (e.g. emergency) is listed first.
 export function accessPointsFor(h,origin,kind=''){return (h.access_points||[]).map(a=>({...a,label:ACCESS_KINDS[a.kind],walking:N.walking(origin,a)})).sort((a,b)=>(kind?(b.kind===kind)-(a.kind===kind):0)||a.walking.minutes-b.walking.minutes);}
@@ -56,6 +67,18 @@ export async function hospitalRoutes({path,req,send,body,sb,bearer,publicRead=fa
   const payload=p.action==='upsert'?validateHospital(p.data):{};
   const id=await sb('/rest/v1/rpc/submit_hospital_request',{method:'POST',token:bearer,body:{p_hospital:p.hospital_id||null,p_revision:p.expected_revision??0,p_action:p.action,p_payload:payload,p_note:p.note.trim()}});send(201,{id});return true;
  }
+ // Appointed contacts: general approvers manage; anyone signed in can see which hospitals they look after.
+ if(path==='/api/hospital-contacts'&&req.method==='GET'){
+  const mine=new URL(req.url,'http://localhost').searchParams.get('mine')==='1';
+  if(!mine&&!await sb('/rest/v1/rpc/is_hospital_reviewer',{method:'POST',token:bearer,body:{}})){send(403,{error:'A general BNMC approver account is required.'});return true;}
+  send(200,await sb('/rest/v1/hospital_contacts?is_active=eq.true&select=id,hospital_id,user_id,display_name,title,organization,created_at'+(mine?'&user_id=eq.'+encodeURIComponent((await sb('/auth/v1/user',{token:bearer})).id):'')+'&order=created_at',{token:bearer}));return true;
+ }
+ if(path==='/api/hospital-contacts'&&req.method==='POST'){
+  const c=validateContact(await body());
+  let id;try{id=await sb('/rest/v1/rpc/appoint_hospital_contact',{method:'POST',token:bearer,body:{p_hospital:c.hospital_id,p_email:c.email,p_name:c.display_name,p_title:c.title,p_org:c.organization}});}catch(e){if(e.upstream===400)throw error('Could not appoint this person. Check the email, and ask them to sign in to the site once first.');throw e;}send(201,{id});return true;
+ }
+ const contact=path.match(/^\/api\/hospital-contacts\/([0-9a-f-]{36})$/);
+ if(contact&&uuid.test(contact[1])&&req.method==='DELETE'){await sb('/rest/v1/rpc/remove_hospital_contact',{method:'POST',token:bearer,body:{p_contact:contact[1]}});send(200,{ok:true});return true;}
  const match=path.match(/^\/api\/hospital-requests\/([0-9a-f-]{36})\/review$/);
  if(match&&uuid.test(match[1])&&req.method==='POST'){
   const p=await body();if(!['approve','reject'].includes(p?.decision)||typeof p.comment!=='string'||p.comment.trim().length<10||p.comment.length>1000||p.decision==='approve'&&p.verified!==true)throw error('Confirm the source check and provide a review note of 10–1,000 characters.');

@@ -11,5 +11,8 @@ console.log('Hospital migration 010 is available.');
 const points=await fetch(url+'/rest/v1/rpc/valid_hospital_access_points',{method:'POST',headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{"p":[]}',signal:AbortSignal.timeout(10000)});
 if(!points.ok)throw Error('Hospital access point preflight failed. Apply supabase/012_hospital_access_points.sql before deploying 0.5.0.');
 console.log('Hospital access point migration 012 is available.');
+const contacts=await fetch(url+'/rest/v1/rpc/hospital_contact_cards',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(10000)});
+if(!contacts.ok)throw Error('Hospital contact preflight failed. Apply supabase/013_hospital_contacts.sql before deploying 0.5.3.');
+console.log('Hospital contact migration 013 is available.');
 
 }
