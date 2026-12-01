@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Find your place around the Buffalo Niagara Medical Campus. Discover homes, food, events and parking within three miles.">
 <title>BNMC Nearby — Your campus. Your neighborhood.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,8 @@
 <script defer src="/community.js"></script>
 <script defer src="/chatbot.js"></script>
 <link rel="stylesheet" href="/hospitals.css">
-<script defer src="/hospitals.js"></script><script defer src="/roles.js"></script>
+<link rel="stylesheet" href="/mobile.css">
+<script defer src="/hospitals.js"></script><script defer src="/roles.js"></script><script defer src="/mobile.js"></script>
 </head>
 <body>
 <header class="header"><a href="/" class="brand" aria-label="BNMC Nearby home"><span class="brand-symbol">n<span>↗</span></span><span>BNMC <b>nearby</b><small>BUFFALO NIAGARA MEDICAL CAMPUS</small></span></a><nav aria-label="Main navigation"><button class="nav active" data-view="discover">Explore the neighborhood</button><button class="nav" data-view="saved">Saved <span id="saved-count">0</span></button><button class="nav" data-view="submissions">My submissions</button><button class="nav" data-view="review">Staff review</button></nav><div class="header-actions"><button class="text-button updates-button" id="updates" aria-label="Updates">Updates <span id="updates-count" class="count-badge hidden">0</span></button><button class="text-button" id="signin">Sign in</button><button class="primary" id="post">＋ Post a listing</button></div></header>

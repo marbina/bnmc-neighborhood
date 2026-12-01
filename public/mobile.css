@@ -1,0 +1,114 @@
+/* Phones (≤700px) and the bnmc.org embed. Desktop layout is unchanged. */
+
+/* Embedded on bnmc.org: no intro, the host page has its own heading. */
+html.framed .hero{display:none}
+
+/* Controls added by mobile.js stay hidden on wide screens. */
+.mobile-only{display:none}
+
+@media (max-width:700px){
+  .mobile-only{display:revert}
+  html,body{overflow-x:hidden;max-width:100%}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+
+  /* 1. One slim header row; tabs scroll sideways with a fade hint. */
+  .header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:10px 14px 0;max-width:100%}
+  .header .brand{gap:8px;min-width:0}
+  .header .brand > span:last-child{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .header .brand small{display:none}
+  .header .brand-symbol{transform:scale(.8);transform-origin:left center}
+  .header-actions{justify-self:end;display:flex;align-items:center;gap:10px;min-width:0}
+  .header .header-actions .updates-button{font-size:0 !important;position:relative;padding:6px}
+  .header .header-actions .updates-button::before{content:"🔔";font-size:18px}
+  .header .header-actions .text-button{font-size:15px}
+  .header-actions .updates-button .count-badge{font-size:11px}
+  #post{padding:8px 12px;font-size:15px;white-space:nowrap}
+  #post .post-long{display:none}
+  .header nav{grid-column:1/-1;display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}
+  .header nav::-webkit-scrollbar{display:none}
+  .header nav .nav{white-space:nowrap;flex:none;font-size:16px;padding:10px 0}
+
+  /* 2. No intro on phones. */
+  .hero{display:none}
+
+  /* Categories scroll sideways too. */
+  .explorer{margin-top:8px}
+  .toolbar{padding:0 8px;gap:6px}
+  .toolbar .tabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;
+    -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:20px}
+  .toolbar .tabs::-webkit-scrollbar{display:none}
+  .toolbar .category{flex:none;white-space:nowrap;padding:12px 10px;font-size:15px}
+  #toggle-map{display:none}
+
+  /* 3. Search stays; everything else sits behind "Filters". */
+  .search-row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px}
+  .search-row .search{grid-column:1}
+  .search-row .search kbd{display:none}
+  .filters-button{grid-column:2;grid-row:1;white-space:nowrap;padding:0 14px;min-height:44px}
+  .filters-button .filters-count{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;border-radius:10px;background:var(--green,#1f6f5c);color:#fff;font-size:12px}
+  .filters-button .filters-count:empty{display:none}
+  .search-row > select,.search-row > #save-search,.explorer .community-tools{display:none}
+  .explorer.filters-open .search-row > select,.explorer.filters-open .search-row > #save-search{display:block;grid-column:1/-1;width:100%}
+  .explorer.filters-open .community-tools{display:grid;grid-template-columns:1fr;gap:10px;padding:4px 12px 14px}
+  .explorer .community-tools > p.source-note,.explorer .community-tools > .source-note{font-size:13px}
+  .explorer .community-tools button{min-height:44px}
+
+  /* 4. Map / List switch; the map opens at about 60% of the screen. */
+  .view-switch{display:flex;margin:0 12px 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .view-switch button{flex:1;padding:10px 0;font-weight:600;background:#fff;color:inherit;border:0;border-radius:0;min-height:44px}
+  .view-switch button[aria-pressed="true"]{background:var(--ink,#2f3558);color:#fff}
+  .results-layout{display:block}
+  .explorer.show-map .list-panel{display:none}
+  .explorer.show-list .map-panel{display:none}
+  .map-panel{height:60vh !important;min-height:320px !important;border:0}
+  html.framed .map-panel{height:calc(100vh - 220px) !important}
+  .map-panel .map-label{display:none}
+  .map-panel .map-legend{bottom:8px;left:8px;right:auto;font-size:12px;padding:6px 10px;gap:8px;flex-wrap:wrap;max-width:calc(100% - 16px)}
+  .map-panel .map-legend .legend-hospitals{font-size:12px}
+  .map-panel .recenter{top:56px;left:8px;right:auto;bottom:auto;height:auto;width:auto;padding:8px 10px;font-size:13px}
+  .map-chips{position:absolute;top:8px;left:8px;right:56px;z-index:500;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .map-chips::-webkit-scrollbar{display:none}
+  .map-chips button{flex:none;white-space:nowrap;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 4px #0002;font-size:13px;font-weight:600;min-height:36px}
+
+  /* 5. Ask Nearby as a small round chat button. */
+  .assistant-launch{width:56px;height:56px;padding:0;border-radius:50%;justify-content:center;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+  .assistant-launch > span:not(:first-child),.assistant-launch > b{display:none}
+  .assistant-launch > span:first-child{font-size:24px;background:none;width:auto;height:auto}
+  .assistant{right:8px;left:8px;width:auto;max-width:none;bottom:calc(8px + env(safe-area-inset-bottom));max-height:calc(100vh - 24px)}
+
+  /* 6. Compact listing cards. */
+  .list-panel{padding:10px 12px 80px}
+  .results-heading{flex-wrap:wrap;gap:6px}
+  .results-heading h2{font-size:20px;margin:0}
+  .results-heading #results-count{font-size:13px;line-height:1.4}
+  .results-heading select{padding:6px 10px;min-height:40px}
+  .list-panel .demo-notice{margin:6px 0 10px;padding-top:8px}
+  .demo-notice{font-size:12px}
+  .card{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:8px;align-items:start;min-height:0}
+  .card .card-image{width:76px;height:76px;min-height:0;border-radius:8px}
+  .card .card-media,.card figure{width:76px;height:76px;min-height:0;margin:0;overflow:hidden;border-radius:8px}
+  .card figcaption,.card .image-caption{display:none}
+  .card .card-content{display:flex;flex-direction:column;gap:2px;padding-right:28px}
+  .card .card-content h3{font-size:17px;line-height:1.25;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .card-content .tag{font-size:11px}
+  .card .card-content .address{font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .card-content .price{font-size:15px;margin:2px 0}
+  .card .card-content .facts,.card .card-content .distance,.card .card-content .confirmation-note,.card .card-content .image-credit{display:none}
+  .card .card-content > *{margin-top:0 !important;margin-bottom:0 !important}
+  .card .card-content .walk-estimate{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px !important}
+  .card .card-content .price small{font-size:13px}
+  .card .card-content .access-badge{font-size:12px}
+  .card .save-listing{position:absolute;top:6px;right:6px}
+
+  /* Share banner: compact. */
+  .community-strip{grid-template-columns:1fr;gap:10px;padding:18px 16px;margin:12px}
+  .community-strip .community-icon{display:none}
+  .community-strip h2{font-size:18px}
+
+  /* 7. Dialogs and toasts clear the iPhone home bar. */
+  dialog{max-height:calc(100vh - 24px - env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+
+@media (max-width:400px){.header .brand > span:last-child{display:none}}

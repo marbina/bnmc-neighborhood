@@ -69,6 +69,8 @@
 - 0.7.1: the app hides its own footer when embedded (bnmc.org has its own).
 - WordPress block for bnmc.org/around-bnmc saved in `wordpress/around-bnmc-block.html` (slim banner, geolocation iframe, dialog scroll helper).
 
+- 0.8.0 (phones ≤700px and the bnmc.org embed; desktop unchanged): one-row header with short Post button and sideways-scrolling tabs; no intro on phones or when embedded; search plus a "Filters" button with an active-filter count; Map/List switch with the map at ~60% of the screen; Hospitals, Universities and Events chips on the map; Ask Nearby as a round chat button; compact listing cards (~160px instead of ~330px); safe-area spacing for the iPhone home bar. On an iPhone 13 the map now starts ~300px down instead of ~1,180px. Files: `public/mobile.css`, `public/mobile.js`.
+
 ## Still requiring live confirmation
 
 - Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.
