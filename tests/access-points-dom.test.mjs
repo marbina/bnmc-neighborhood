@@ -22,7 +22,7 @@ test('access points show, edit, become origins; location and map-picked origins 
   assert.ok(values().includes('hospital/'+h.id+'/ed'),'access point is a walking origin');
   assert.deepEqual(values().slice(-2),['here','pin'],'location choices stay last');
   await w.HospitalUI.open(h.id);assert.match(q('#modal-body .access-points').textContent,/Emergency <b>entrance<\/b>/);assert.equal(q('#modal-body .access-points b b'),null,'names are escaped');
-  [...q('#modal-body .access-points').querySelectorAll('button')].find(b=>b.textContent==='Walk from here').click();assert.equal(q('#walk-origin').value,'hospital/'+h.id+'/ed');
+  [...q('#modal-body .access-points').querySelectorAll('button')].find(b=>b.textContent==='Start walking times here').click();assert.equal(q('#walk-origin').value,'hospital/'+h.id+'/ed');
   w.HospitalUI.form(h);assert.equal(q('#hospital-form .access-point [name=ap_level]').value,'1');
   q('#add-access-point').click();const rows=q('#hospital-form').querySelectorAll('.access-point');assert.equal(rows.length,2);
   const r=rows[1];r.querySelector('[name=ap_kind]').value='visitor_parking';r.querySelector('[name=ap_name]').value='Visitor garage';r.querySelector('[name=ap_lat]').value='42.902';r.querySelector('[name=ap_lng]').value='-78.865';r.querySelector('[name=ap_level]').value='P2';

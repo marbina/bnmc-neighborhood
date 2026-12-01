@@ -21,3 +21,18 @@
 .chat-listing.access-link{display:block;font-size:.9em;margin-left:1rem;text-decoration:none}
 #use-my-location{white-space:nowrap}
 .legend-hospitals{font:inherit;color:inherit;padding:0;border:0;background:none;text-decoration:underline;cursor:pointer}
+/* 0.5.2: easier dialogs and hospital card */
+dialog .modal-close{position:sticky;top:0;float:right;z-index:5;margin:-20px -20px 0 0;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0002;font-size:24px;line-height:1;cursor:pointer}
+dialog{overscroll-behavior:contain}
+html.framed dialog{max-height:calc(100vh - 24px);margin-top:12px}
+.hospital-card h2{margin-right:40px}
+.hospital-address{font-size:15px;margin:.25rem 0 1rem}
+.hospital-quick{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.hospital-quick a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:10px 16px;border-radius:999px;font-weight:600}
+.hospital-quick a.primary{width:auto;margin:0}
+.hospital-section{border-top:1px solid var(--line);padding:.75rem 0;margin:0}
+.hospital-section h3{font-size:1.1rem;margin:.25rem 0 .5rem}
+.hospital-section summary{cursor:pointer;font-weight:600;padding:.25rem 0}
+.hospital-section .community-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+#hospital-point-add .primary{width:auto;margin-top:.5rem}
+.access-points li:last-child{border-bottom:0}
