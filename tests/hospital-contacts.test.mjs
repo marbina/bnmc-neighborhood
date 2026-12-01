@@ -67,7 +67,7 @@ test('card shows the appointed contact; the contact gets an update button; staff
  w.HTMLElement.prototype.scrollIntoView=function(){};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};w.ResizeObserver=class{observe(){}};w.setInterval=()=>1;
  const tick=async()=>{for(let i=0;i<20;i++)await new Promise(r=>setImmediate(r));};
  try{
-  for(const file of ['neighborhood.js','listing-fields.js','app.js','workflow.js','getting-around.js','listing-extras.js','community.js','chatbot.js','hospitals.js'])new vm.Script(await readFile(new URL('../public/'+file,import.meta.url),'utf8'),{filename:file}).runInContext(dom.getInternalVMContext());
+  for(const file of ['neighborhood.js','listing-fields.js','app.js','workflow.js','getting-around.js','listing-extras.js','community.js','chatbot.js','hospitals.js','roles.js'])new vm.Script(await readFile(new URL('../public/'+file,import.meta.url),'utf8'),{filename:file}).runInContext(dom.getInternalVMContext());
   await w.appReady;await tick();await w.HospitalUI.open(H);await tick();
   assert.match(q('.maintained-by').textContent,/J\. <b>Smith<\/b>, Facilities Manager, Kaleida Health/);assert.equal(q('.maintained-by b'),null,'escaped');
   assert.ok([...q('#hospital-point-add').querySelectorAll('button')].some(b=>b.textContent==='Update entrances and parking'));

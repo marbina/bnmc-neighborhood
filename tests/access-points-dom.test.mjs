@@ -16,7 +16,7 @@ test('access points show, edit, become origins; location and map-picked origins 
  let geo=null;w.navigator.geolocation={getCurrentPosition:(ok,fail)=>geo(ok,fail)};Object.defineProperty(w,'isSecureContext',{value:true});
  const toasts=[];
  try{
-  for(const file of ['neighborhood.js','listing-fields.js','app.js','workflow.js','getting-around.js','listing-extras.js','community.js','chatbot.js','hospitals.js'])new vm.Script(await readFile(new URL('../public/'+file,import.meta.url),'utf8'),{filename:file}).runInContext(dom.getInternalVMContext());
+  for(const file of ['neighborhood.js','listing-fields.js','app.js','workflow.js','getting-around.js','listing-extras.js','community.js','chatbot.js','hospitals.js','roles.js'])new vm.Script(await readFile(new URL('../public/'+file,import.meta.url),'utf8'),{filename:file}).runInContext(dom.getInternalVMContext());
   await w.appReady;await tick();
   const values=()=>[...q('#walk-origin').options].map(o=>o.value);
   assert.ok(values().includes('hospital/'+h.id+'/ed'),'access point is a walking origin');

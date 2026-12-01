@@ -2,6 +2,8 @@ import {Neighborhood as N} from './community.mjs';
 const CENTER={lat:42.8963,lng:-78.8689};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const error=message=>Object.assign(Error(message),{status:400});
+export const ANCHOR_KINDS={hospital:'Hospital',university:'University',research:'Research institute',other:'Campus institution'};
+export const isHospital=h=>!h.kind||h.kind==='hospital';
 export const ACCESS_KINDS={main_entrance:'Main entrance',emergency:'Emergency department',drop_off:'Patient drop-off',visitor_parking:'Visitor parking',accessible_entrance:'Accessible entrance',other:'Other access point'};
 export function validateAccessPoints(list){
  if(list===undefined||list===null)return [];
@@ -29,7 +31,7 @@ export function validateHospital(p){
  if(!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||N.meters(CENTER,p)>4828.032)throw error('Hospital locations must be within three miles of campus.');
  clean.lat=p.lat;clean.lng=p.lng;
  const aliases=p.aliases??[];if(!Array.isArray(aliases)||aliases.length>10||aliases.some(a=>typeof a!=='string'||!a.trim()||a.length>120))throw error('Use up to 10 alternate names, each at most 120 characters.');
- clean.aliases=[...new Set(aliases.map(a=>a.trim()))];const points=validateAccessPoints(p.access_points);if(points.length)clean.access_points=points;clean.accessibility=N.metadata({accessibility:p.accessibility}).accessibility;
+ clean.aliases=[...new Set(aliases.map(a=>a.trim()))];const points=validateAccessPoints(p.access_points);if(points.length)clean.access_points=points;if(p.kind!==undefined&&p.kind!=='hospital'){if(!Object.hasOwn(ANCHOR_KINDS,p.kind))throw error('Choose hospital, university, research institute or campus institution.');clean.kind=p.kind;}clean.accessibility=N.metadata({accessibility:p.accessibility}).accessibility;
  return clean;
 }
 export function publicHospitals(rows){return rows.filter(r=>r.is_published===true&&r.data&&Number.isFinite(r.data.lat)&&Number.isFinite(r.data.lng)&&N.meters(CENTER,r.data)<=4828.032).map(r=>({id:r.id,revision:r.revision,...r.data,last_verified_at:r.last_verified_at}));}
@@ -76,6 +78,18 @@ export async function hospitalRoutes({path,req,send,body,sb,bearer,publicRead=fa
  if(path==='/api/hospital-contacts'&&req.method==='POST'){
   const c=validateContact(await body());
   let id;try{id=await sb('/rest/v1/rpc/appoint_hospital_contact',{method:'POST',token:bearer,body:{p_hospital:c.hospital_id,p_email:c.email,p_name:c.display_name,p_title:c.title,p_org:c.organization}});}catch(e){if(e.upstream===400)throw error('Could not appoint this person. Check the email, and ask them to sign in to the site once first.');throw e;}send(201,{id});return true;
+ }
+ // People & roles: general approvers only (enforced again in the database).
+ if(path==='/api/people'&&req.method==='GET'){send(200,await sb('/rest/v1/rpc/people_and_roles',{method:'POST',token:bearer,body:{}}));return true;}
+ if(path==='/api/people'&&req.method==='POST'){
+  const p=await body();const email=typeof p?.email==='string'?p.email.trim():'',name=typeof p?.display_name==='string'?p.display_name.trim():'';
+  if(!/^\S+@\S+\.\S+$/.test(email)||email.length>254)throw error('Enter the person\'s sign-in email.');
+  if(!name||name.length>100)throw error('Enter a display name of up to 100 characters.');
+  const cats=p.categories??[];if(!Array.isArray(cats)||cats.some(c=>!['housing','food','events','parking'].includes(c)))throw error('Choose housing, food, events or parking, or none for a general approver.');
+  if(typeof p.is_active!=='boolean')throw error('Choose active or inactive.');
+  try{await sb('/rest/v1/rpc/set_approver',{method:'POST',token:bearer,body:{p_email:email,p_name:name,p_categories:[...new Set(cats)],p_active:p.is_active}});}
+  catch(e){if(e.upstream===400)throw error('Could not save. The person must have signed in to the site once, and at least one active general approver must remain.');throw e;}
+  send(200,{ok:true});return true;
  }
  const contact=path.match(/^\/api\/hospital-contacts\/([0-9a-f-]{36})$/);
  if(contact&&uuid.test(contact[1])&&req.method==='DELETE'){await sb('/rest/v1/rpc/remove_hospital_contact',{method:'POST',token:bearer,body:{p_contact:contact[1]}});send(200,{ok:true});return true;}
