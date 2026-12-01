@@ -49,6 +49,9 @@
 - WordPress iframe on bnmc.org/around-bnmc lacked `allow="geolocation"`; the operator was given the corrected block.
 - 0.5.1: hospital H pins draw above the campus marker; entrance/parking pins show from zoom 16; the map legend's "H Hospitals" and the directory's "Show on map" zoom to approved hospitals. Approved hospitals always appear on the map whatever radius is selected (before, the 0.3-mile radius hid both, which sit about 500–600 m from 640 Ellicott). Only approved hospitals appear.
 
+- 0.5.1 deployed 2026-11-30 (`release_version` 0.5.1). Two hospitals approved: Buffalo General / Gates and Golisano Children's. No access points yet.
+- 0.5.2: simpler hospital card (directions, website and call first; entrances and parking next; visitor/accessibility details and corrections collapsed; "↗ opens in a new tab"); dialog close button stays visible; click outside closes; inside the bnmc.org iframe the app asks the host page to scroll the frame into view (WordPress snippet in `LAST-MILE-SETUP.md`).
+
 ## Still requiring live confirmation
 
 - Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.

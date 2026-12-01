@@ -110,5 +110,10 @@ window.communityUI={reportForm,reportsScreen,eventsCalendar,adminDashboard,downl
  const select=el('#walk-origin');if(!select)return;const previous=select.value;refs=refs.filter(r=>!r.id.startsWith('hospital/'));for(const o of [...select.options])if(o.value.startsWith('hospital/'))o.remove();
  const personal=[...select.options].filter(o=>o.value==='here'||o.value==='pin');for(const item of items){refs.push(item);select.add(new Option(item.name,item.id));}select.append(...personal);select.value=refs.some(r=>r.id===previous)?previous:'campus-center';origin=refs.find(r=>r.id===select.value)||refs[0];render();
 }};
+// Dialogs: click outside to close. Inside the bnmc.org iframe, tell the host page a dialog
+// opened so it can scroll the frame into view (see LAST-MILE-SETUP.md). Message has no data.
+(function dialogs(){const d=el('#modal');if(!d)return;d.addEventListener('click',e=>{if(e.target===d)d.close();});
+ const framed=window.top!==window.self;if(framed)document.documentElement.classList.add('framed');
+ const base=modal;modal=function(...args){const r=base(...args);d.scrollTop=0;if(framed)try{window.parent.postMessage({type:'bnmc-nearby:dialog-open'},'*');}catch{}return r;};})();
 (window.appReady||Promise.resolve()).then(setup);
 })();

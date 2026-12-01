@@ -42,13 +42,24 @@ The expected output is `"release_version":"0.5.0"` and `"hospital_access_points"
 
 ## 3. WordPress page (bnmc.org/around-bnmc)
 
-Add a **Custom HTML** block:
+Replace the iframe in the **Custom HTML** block with the following (keep your `<style>` block above it):
 
 ```html
-<iframe src="https://159-203-143-149.sslip.io/" title="Around BNMC map and guide" allow="geolocation" style="width:100%;height:1400px;border:0" loading="lazy"></iframe>
+<iframe id="bnmc-nearby" src="https://159-203-143-149.sslip.io/" title="Around BNMC neighborhood map and listings" allow="geolocation" loading="lazy" style="display:block;width:100%;height:calc(100vh - 160px);min-height:640px;border:0;"></iframe>
+<script>
+window.addEventListener('message',function(e){
+  if(e.origin!=='https://159-203-143-149.sslip.io'||!e.data||e.data.type!=='bnmc-nearby:dialog-open')return;
+  var f=document.getElementById('bnmc-nearby');
+  window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-130,behavior:'smooth'});
+});
+</script>
 ```
 
-`allow="geolocation"` is required. Without it, phones and browsers won't offer location inside the frame. Both pages must use HTTPS. When the BNMC hostname (an A record such as `nearby.bnmc.org`) is ready, change `src`, `PUBLIC_ORIGIN` and the TLS certificate together.
+- `allow="geolocation"` lets phones and browsers offer location inside the frame. Both pages must be HTTPS.
+- The height fits the app to the screen below the BNMC header, so dialogs are never cut off.
+- The small script scrolls the frame into view whenever the app opens a dialog (hospital card, forms). It accepts messages only from the app's address; adjust `130` if the header height differs. If NitroPack or a security plugin strips the script, the app still works; dialogs just may need scrolling.
+
+When the BNMC hostname (an A record such as `nearby.bnmc.org`) is ready, change `src`, the origin in the script, `PUBLIC_ORIGIN` and the TLS certificate together.
 
 ## 4. Try it
 
