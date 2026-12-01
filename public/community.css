@@ -3,3 +3,6 @@
 .chat-listing{display:block;width:100%;margin-top:.6rem;text-align:left;white-space:normal}
 .chat-disclosure{padding:.5rem 1rem;margin:0;font-size:.875rem;line-height:1.4}
 .chat-disclosure button{display:block;margin-top:.3rem}
+
+/* Embedded on bnmc.org: no app footer, the host page has its own. */
+html.framed main > footer{display:none}
