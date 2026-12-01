@@ -20,29 +20,41 @@
 ## Verification
 
 - Initial GitHub upload checks passed: 45 application/database/interface tests and 7 recovery-tool tests.
-- Verified run: https://github.com/marbina/bnmc-neighborhood/actions/runs/46109136982
+- Verified latest source/build run (0.4.0): https://github.com/marbina/bnmc-neighborhood/actions/runs/46486890321
 - Current checks also build the pinned amd64 Docker image and test that it starts as a non-root user with working health/config endpoints. See the repository's Checks workflow for the latest result.
 - The corrected apartment database projection was previously verified read-only against live Supabase. No paid Claude request or production mutation was part of this GitHub upload.
+- 0.5.0 source: 51 application/database/interface tests pass locally (PGlite, jsdom), plus a Playwright browser check of access-point pins, the pin editor and device location. GitHub checks must still pass on the pull request.
 
 ## Live database (checked 2026-11-30)
 
-- Migrations 001–010 are applied, plus the 2 November sole-approver change (now recorded as `supabase/011_sole_approver.sql`). Running site: `release_version` 0.4.0, `hospital_directory` true. Sole active general approver: Sam Marrazzo.
-- Not yet applied: 011 (re-run is harmless; adds the revise-request fallback) and 012 (hospital access points). See `LAST-MILE-SETUP.md`.
+- Migrations 001–010 are applied, plus the 2 November sole-approver change. Running site: `release_version` 0.4.0, `hospital_directory` true. Sole active general approver: Sam Marrazzo.
+- 2026-11-30 evening: the operator ran `011_sole_approver.sql` and `012_hospital_access_points.sql`; 012 returned `access_points_ready = true`. Both are additive and compatible with the running 0.4.0 app.
+
+## Source and HTTPS audit — 2026-11-30
+
+- Compared the downloaded `bnmc-current.tar.gz`, 0.4.0 release ZIP, GitHub head and running container. All 23 runtime source files checked match the ZIP and GitHub.
+- The tarball is version 0.1.0 and lacks hospital, Claude and community modules plus migrations 009/010. It must not overwrite the current app. Its additional import utilities remain preserved in the original archive.
+- HTTPS is working with certificate verification. Public Nginx responses already allow framing by `bnmc.org` and `www.bnmc.org` and omit `X-Frame-Options: DENY`. From 0.5.0 the Node app sends the same `frame-ancestors` allowlist itself (`FRAME_ANCESTORS`) plus `Permissions-Policy: geolocation=(self)`, so the backend and Nginx agree.
+- WordPress returned HTTP 403 to the automated checker. Iframe geolocation delegation (`allow="geolocation"`) and the parent permissions policy remain unverified.
+- Read [the comparison report](SOURCE-COMPARISON.md) before modifying hospital/location features. No production changes were made during this audit.
+
+## Published hospital pilot
+
+- Verified public entry: **Buffalo General Medical Center / Gates Vascular Institute**, 100 High Street, Buffalo, NY. The operator reported approval and `/api/hospitals` returned the approved record with a verification timestamp. The earlier empty-directory observation in the source audit is historical.
+- Use it as the pilot for 0.5.0 access points (entrances, emergency, drop-off, visitor parking; skywalks as "Other" with a level label such as "Skybridge 3").
 
 ## Still requiring live confirmation
 
-- Staff password sign-in: the admin update was accepted, but a separately entered password later failed verification. The recovery utility now tests the exact newly set password immediately against Supabase and the website; the user's final result is not yet confirmed. Never record passwords, tokens or admin keys here.
-- Migration 010 and version 0.4.0 are confirmed live. Approval of the three initial hospital drafts still needs confirmation.
-- 0.5.0: apply 011 and 012, deploy, add the WordPress iframe with `allow="geolocation"`, then test location on a real phone inside bnmc.org. Device location requires HTTPS.
+- Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.
+- 0.5.0: merge, deploy (`LAST-MILE-SETUP.md`), add the WordPress iframe with `allow="geolocation"`, then test location on a real phone inside bnmc.org. Device location requires HTTPS.
 - Email delivery was last observed disabled; configure and verify Supabase Auth SMTP and application notification email separately.
 - GitHub deployment environments, secrets, production reviewers and routing require setup before using the manual release workflow.
 - Real browser, contributor/approver and live Claude checks remain necessary after deployment. Walking times are estimates unless optional route credentials are configured.
 
 ## Next work
 
-0. Apply 011/012 and deploy 0.5.0 (`LAST-MILE-SETUP.md`); add access points for the three hospitals and have them independently approved. A second general approver is needed for hospital edits submitted by the sole approver.
-
-1. Confirm staff sign-in using the local reset-and-immediate-verification utility.
-2. Confirm migration 010 and the hospital release using `HOSPITAL-SETUP.md`.
-3. Review and approve hospital drafts with a general approver, then verify them on the map and in chat.
-4. Configure email, release protections and production deployment separately with explicit approval.
+1. Deploy 0.5.0 and add Buffalo General's access points; approval needs a general approver other than the submitter (a second general approver, or hospital staff submitting with their own accounts).
+2. Hospital-scoped staff membership: staff propose changes only for their hospital; independent BNMC general approvers verify. Enforce scope and revision checks in database functions/RLS as well as the server. (Not in 0.5.0: today any signed-in user may propose, and every change is reviewed.)
+3. Optional dedicated "skywalk/connection" point type and parking-to-entrance search. Do not claim indoor, accessible or skywalk routing without verified connectivity data; walking times remain outdoor estimates.
+4. Verify the WordPress iframe and parent permissions in the operator's browser.
+5. Configure email and protected software releases separately, with explicit approval for production changes.
