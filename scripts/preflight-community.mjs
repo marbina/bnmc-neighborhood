@@ -6,7 +6,10 @@ const r=await fetch(url+'/rest/v1/listings?select=expires_at,event_end_at,access
 if(!r.ok)throw Error('Database preflight failed. Apply supabase/009_community_lifecycle.sql first, then check database connectivity and permissions.');
 console.log('Community migration columns are available.');
 const hospital=await fetch(url+'/rest/v1/hospitals?select=id,data,revision,is_published,last_verified_at&limit=0',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY},signal:AbortSignal.timeout(10000)});
-if(!hospital.ok)throw Error('Hospital database preflight failed. Apply supabase/010_hospital_directory.sql before deploying 0.4.0.');
+if(!hospital.ok)throw Error('Hospital database preflight failed. Apply supabase/010_hospital_directory.sql before deploying 0.4.0 or later.');
 console.log('Hospital migration 010 is available.');
+const points=await fetch(url+'/rest/v1/rpc/valid_hospital_access_points',{method:'POST',headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{"p":[]}',signal:AbortSignal.timeout(10000)});
+if(!points.ok)throw Error('Hospital access point preflight failed. Apply supabase/012_hospital_access_points.sql before deploying 0.5.0.');
+console.log('Hospital access point migration 012 is available.');
 
 }
