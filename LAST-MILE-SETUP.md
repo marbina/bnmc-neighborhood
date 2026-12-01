@@ -100,3 +100,7 @@ Remove a contact from the same staff section; their past approved changes stay.
 Recommended next step: add a second general approver, so suggestions you submit yourself can be reviewed by someone else.
 
 **Universities and institutes:** a separate **Universities & institutes** button beside **Hospital directory** (or `#institutions`). Same cards, entrance/parking pins, appointed contacts and review; pins show **U** (university), **R** (research) or **B** (other campus institution). Two drafts are waiting in **Hospital requests**: UB Jacobs School of Medicine and Biomedical Sciences (955 Main Street) and Hauptman-Woodward Medical Research Institute (700 Ellicott Street). Their pins come from the campus building list when matched, otherwise an approximate point: check before approving. Roswell Park's draft from 0.4.0 may still be waiting there too. Add Conventus and other buildings with **Suggest a building**.
+
+## 0.6.1: BNMC staff check (shared Supabase project)
+
+The Supabase project is shared with another application, which defines its own `public.is_staff()`. Leave that function alone. Run `supabase/015_bnmc_staff_check.sql` once (safe to repeat): it adds `bnmc_is_staff()` and points BNMC's two staff-only functions at it. The final check should list `is_staff` with `other_app_version = true`, and `moderator_dashboard` and `set_listing_image` with `uses_bnmc_check = true`. Then deploy 0.6.1; the installer checks for 015.
