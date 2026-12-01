@@ -2,7 +2,7 @@
 
 A neighborhood directory for the Buffalo Niagara Medical Campus: approved homes and rooms, food, events, parking, and hospital locations. The Node application runs on a DigitalOcean droplet, uses Supabase for accounts and data, and is embedded in the BNMC WordPress page.
 
-Current source version: **0.4.0**. Includes the apartment chat query fix from 0.3.1.
+Current source version: **0.5.0**: exact hospital entrance/parking points, "use my location" walking origins and bnmc.org embedding. See [LAST-MILE-SETUP.md](LAST-MILE-SETUP.md).
 
 Read [the project status](docs/STATUS.md) and [shared working rules](AGENTS.md) before making changes. Docker builds target Linux amd64 and use a pinned Node base image.
 
@@ -48,6 +48,7 @@ The public website is https://159-203-143-149.sslip.io/ and its WordPress host p
 
 ## Setup and releases
 
+- [Last mile 0.5.0](LAST-MILE-SETUP.md): migrations 011 and 012, deployment, WordPress iframe and checks.
 - [Hospital directory 0.4.0 and deployment](HOSPITAL-SETUP.md): apply migration 010 once, deploy, then approve the initial hospital drafts.
 - [Claude configuration](CLAUDE-SETUP.md): server-only key and model settings. Its 0.3 deployment commands are historical; use the 0.4 guide for the current source.
 - [Community lifecycle](COMMUNITY-UPDATE.md): expiration, renewal, reports, walking filters, dashboards and events.
@@ -55,6 +56,6 @@ The public website is https://159-203-143-149.sslip.io/ and its WordPress host p
 
 Pushes run checks and do not deploy the droplet. The release workflow runs only when manually requested and requires configured deployment secrets and protected production approvals.
 
-SQL migrations are in `supabase/`. Apply incremental migrations only to the matching existing schema; do not re-run migrations that already succeeded. The `scripts/install-hospitals.py` manual installer accepts the verified 0.3.0/0.3.1 runtime, performs database preflight, checks a candidate, and retains the previous container for rollback. Subsequent releases must deliberately update the accepted baseline or use the configured GitHub release workflow.
+SQL migrations are in `supabase/`. Apply incremental migrations only to the matching existing schema; do not re-run migrations that already succeeded. The `scripts/install-hospitals.py` manual installer accepts the verified 0.4.0 runtime (or 0.3.0/0.3.1), performs database preflight, checks a candidate, and retains the previous container for rollback. Subsequent releases must deliberately update the accepted baseline or use the configured GitHub release workflow.
 
 The repository contains source and configuration examples only. Dependencies, deployment ZIPs, duplicate exports, environment files and secrets are excluded.

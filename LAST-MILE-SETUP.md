@@ -1,0 +1,60 @@
+# Last mile 0.5.0: hospital access points and "where are you now"
+
+## What changes
+
+- **Exact hospital access points.** Each hospital record can now include up to 12 points: main entrance, emergency department, patient drop-off, visitor parking, accessible entrance or other. Each point has its own map pin (latitude, longitude), a level ("z": floor, skybridge or parking level such as 1, G or P2) and short notes.
+- **Editing.** The hospital correction form has a small map. Staff and members of the public drag the H pin and each point's pin, or use **Place on map**, or type coordinates. Hospital staff can propose points the same way after signing in.
+- **Approval is unchanged.** Points are part of the hospital record, so every edit goes through the existing hospital review queue. A *different* active general approver must check the pins before anything is public. The queue shows each pin's coordinates with an OpenStreetMap link to check.
+- **The map and directory.** Access points appear as small lettered pins: E for emergency, M for main entrance, P for parking, D for drop-off and A for accessible entrance. A hospital's page lists each point with **Directions to here** and **Walk from here**.
+- **Where are you now.** **Walk from** now offers **📍 My current location**, which uses phone GPS or browser location, and **Pick a point on the map…**. A **📍 Use my location** button appears beside it and in the chat suggestions. The location must be within three miles of campus. If permission is declined or the location can't be found, the previous starting point stays.
+- **Chat.** The guide uses the selected starting point, including your location or a hospital access point. For questions like "where is the ER entrance at Buffalo General", it answers with the approved emergency point, its level and an estimated walking time. Location coordinates go only to this site's server for the walking estimate. They are not stored and not sent to Anthropic; Claude sees only the label "Your current location".
+- **Embedding.** The app can now be shown in an iframe on `https://bnmc.org` and `https://www.bnmc.org`. Before, the server sent `X-Frame-Options: DENY`, which blocked embedding. Location sharing is allowed for the app's own page. Set `FRAME_ANCESTORS` in `/opt/bnmc/staging.env` to change the allowed sites (space-separated https origins), or to `none` to block embedding again.
+- **Sole approver recorded.** `supabase/011_sole_approver.sql` records the sole-approver change already run on the live database on 2 November. It also adds the same fallback when a request is revised; without it, a sole approver's own revised request had no reviewer.
+
+## 1. Database (Supabase SQL Editor)
+
+Live state checked 30 November: migrations 001–010 and the sole-approver change are applied, and version 0.4.0 is running.
+
+1. Open `supabase/011_sole_approver.sql`, paste the whole file and run it. It only replaces two functions, so it is safe to run more than once.
+2. Open `supabase/012_hospital_access_points.sql`, paste the whole file and run it **once**. The last line should return `access_points_ready = true`. It adds a validation function and does not change any rows.
+
+## 2. Deploy (manual, as before)
+
+The installer refuses to deploy unless the running app matches 0.4.0 from GitHub (or an older verified baseline). Before switching, it checks that migration 012 is present.
+
+On the Mac, after the change is merged into `main`:
+
+```bash
+cd ~/Downloads/bnmc && git pull && git archive --prefix=bnmc/ -o bnmc-0.5.zip HEAD && scp bnmc-0.5.zip root@159.203.143.149:/tmp/
+```
+
+```bash
+ssh root@159.203.143.149 'rm -rf /opt/bnmc/release-0.5 && python3 -m zipfile -e /tmp/bnmc-0.5.zip /opt/bnmc/release-0.5 && python3 /opt/bnmc/release-0.5/bnmc/scripts/install-hospitals.py'
+```
+
+To check the deploy:
+
+```bash
+curl -s https://159-203-143-149.sslip.io/api/config | grep -o '"release_version":"[^"]*"\|"hospital_access_points":[a-z]*'
+```
+
+The expected output is `"release_version":"0.5.0"` and `"hospital_access_points":true`.
+
+## 3. WordPress page (bnmc.org/around-bnmc)
+
+Add a **Custom HTML** block:
+
+```html
+<iframe src="https://159-203-143-149.sslip.io/" title="Around BNMC map and guide" allow="geolocation" style="width:100%;height:1400px;border:0" loading="lazy"></iframe>
+```
+
+`allow="geolocation"` is required. Without it, phones and browsers won't offer location inside the frame. Both pages must use HTTPS. When the BNMC hostname (an A record such as `nearby.bnmc.org`) is ready, change `src`, `PUBLIC_ORIGIN` and the TLS certificate together.
+
+## 4. Try it
+
+1. Open the hospital directory, open a hospital and choose **Suggest a correction**. Drag the H pin, choose **Add an access point**, choose **Emergency department**, enter level `1`, choose **Place on map**, click the door and send the suggestion.
+2. Sign in as a *different* general approver and open **Staff dashboard → Hospital requests**. Use the coordinate links to check each pin, tick the verification box and approve.
+3. On a phone, open the page, tap **📍 Use my location** and allow access. Walking times on the cards should now read "from Your current location".
+4. Ask the guide "Where is the emergency entrance at Buffalo General?", then "parking near me".
+
+Note: smarrazzo@bnmc.org is currently the only general approver. Hospital edits submitted by that account need a second general approver. Edits submitted by hospital staff with their own accounts can be approved by smarrazzo@bnmc.org. Listing approvals are unaffected.

@@ -7,3 +7,16 @@
 #hospital-queue .review-item{overflow-wrap:anywhere}
 #hospital-queue details{padding:1rem 0}
 @media(max-width:600px){.hospital-facts{grid-template-columns:1fr}.hospital-facts dd{padding-bottom:.5rem}}
+/* 0.5.0: exact access points, pin editing and "where are you now" */
+.access-marker{display:grid;place-items:center;width:22px;height:22px;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 4px #0006;color:#fff;font:bold 12px/1 sans-serif;background:#176866}
+#hospital-pin-map .access-marker,#hospital-pin-map .hospital-marker{width:26px;height:26px}
+.kind-emergency{background:#b3261e}.kind-visitor_parking{background:#1d4ed8}.kind-drop_off{background:#7c3aed}.kind-accessible_entrance{background:#0f766e}.kind-main_entrance{background:#176866}.kind-other{background:#555}
+.access-points{list-style:none;padding:0;margin:0 0 1rem}
+.access-points li{display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.access-points .access-kind{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font:bold 14px/1 sans-serif}
+.access-points .community-actions{margin-top:.4rem}
+.pin-map{height:280px;margin:.5rem 0 1rem;border:1px solid var(--line)}
+.access-point{border-top:1px solid var(--line);padding:.75rem 0}
+.you-marker{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
+.chat-listing.access-link{display:block;font-size:.9em;margin-left:1rem;text-decoration:none}
+#use-my-location{white-space:nowrap}

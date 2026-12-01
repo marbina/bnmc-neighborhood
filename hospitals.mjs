@@ -2,6 +2,21 @@ import {Neighborhood as N} from './community.mjs';
 const CENTER={lat:42.8963,lng:-78.8689};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const error=message=>Object.assign(Error(message),{status:400});
+export const ACCESS_KINDS={main_entrance:'Main entrance',emergency:'Emergency department',drop_off:'Patient drop-off',visitor_parking:'Visitor parking',accessible_entrance:'Accessible entrance',other:'Other access point'};
+export function validateAccessPoints(list){
+ if(list===undefined||list===null)return [];
+ if(!Array.isArray(list)||list.length>12)throw error('Use up to 12 access points.');
+ const ids=new Set();
+ return list.map(a=>{
+  if(!a||typeof a!=='object'||Array.isArray(a))throw error('Invalid access point.');
+  if(typeof a.id!=='string'||!/^[a-z0-9-]{1,40}$/.test(a.id)||ids.has(a.id))throw error('Each access point needs a unique short ID.');ids.add(a.id);
+  if(!Object.hasOwn(ACCESS_KINDS,a.kind))throw error('Choose an access point type.');
+  const name=typeof a.name==='string'?a.name.trim():'';if(!name||name.length>120)throw error('Give each access point a name of up to 120 characters.');
+  if(!Number.isFinite(a.lat)||!Number.isFinite(a.lng)||N.meters(CENTER,a)>4828.032)throw error('Access points must be within three miles of campus.');
+  const level=a.level??'',notes=a.notes??'';if(typeof level!=='string'||level.length>20)throw error('Use a level of up to 20 characters, such as 1, G or P2.');if(typeof notes!=='string'||notes.length>300)throw error('Keep access point notes to 300 characters.');
+  return {id:a.id,kind:a.kind,name,lat:a.lat,lng:a.lng,level:level.trim(),notes:notes.trim()};
+ });
+}
 export function safeWebsite(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&Boolean(u.hostname)&&value.length<=500;}catch{return false;}}
 export function validateHospital(p){
  if(!p||typeof p!=='object'||Array.isArray(p))throw error('Invalid hospital information.');
@@ -14,12 +29,14 @@ export function validateHospital(p){
  if(!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||N.meters(CENTER,p)>4828.032)throw error('Hospital locations must be within three miles of campus.');
  clean.lat=p.lat;clean.lng=p.lng;
  const aliases=p.aliases??[];if(!Array.isArray(aliases)||aliases.length>10||aliases.some(a=>typeof a!=='string'||!a.trim()||a.length>120))throw error('Use up to 10 alternate names, each at most 120 characters.');
- clean.aliases=[...new Set(aliases.map(a=>a.trim()))];clean.accessibility=N.metadata({accessibility:p.accessibility}).accessibility;
+ clean.aliases=[...new Set(aliases.map(a=>a.trim()))];const points=validateAccessPoints(p.access_points);if(points.length)clean.access_points=points;clean.accessibility=N.metadata({accessibility:p.accessibility}).accessibility;
  return clean;
 }
 export function publicHospitals(rows){return rows.filter(r=>r.is_published===true&&r.data&&Number.isFinite(r.data.lat)&&Number.isFinite(r.data.lng)&&N.meters(CENTER,r.data)<=4828.032).map(r=>({id:r.id,revision:r.revision,...r.data,last_verified_at:r.last_verified_at}));}
 export async function readHospitals(sb){return publicHospitals(await sb('/rest/v1/hospitals?is_published=eq.true&select=id,data,revision,is_published,last_verified_at&order=id&limit=1000'));}
-export const hospitalOrigins=items=>items.map(h=>({id:'hospital/'+h.id,name:h.name,aliases:h.aliases,lat:h.lat,lng:h.lng}));
+export const hospitalOrigins=items=>items.flatMap(h=>[{id:'hospital/'+h.id,name:h.name,aliases:h.aliases,lat:h.lat,lng:h.lng},...(h.access_points||[]).map(a=>({id:'hospital/'+h.id+'/'+a.id,name:h.name+' · '+a.name+(a.level?' (level '+a.level+')':''),aliases:[],kind:a.kind,lat:a.lat,lng:a.lng}))]);
+// Access points nearest the origin first; a requested kind (e.g. emergency) is listed first.
+export function accessPointsFor(h,origin,kind=''){return (h.access_points||[]).map(a=>({...a,label:ACCESS_KINDS[a.kind],walking:N.walking(origin,a)})).sort((a,b)=>(kind?(b.kind===kind)-(a.kind===kind):0)||a.walking.minutes-b.walking.minutes);}
 export function searchHospitals(items,p,origin,radius){
  const normalize=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  const terms=normalize(p.query||'').split(' ').filter(Boolean);
