@@ -76,3 +76,11 @@ test('card shows the appointed contact; the contact gets an update button; staff
   assert.deepEqual(posts.at(-1),{path:'/api/hospital-contacts',body:{hospital_id:H,email:'person@kaleidahealth.org',display_name:'Pat Lee',title:'',organization:''}});
  }finally{w.close();}
 });
+
+test('role errors say what went wrong without exposing other database errors',async()=>{
+ const fail=msg=>async()=>{throw Object.assign(Error('db'),{upstream:400,dbMessage:msg});};
+ const call=sb=>hospitalRoutes({send:()=>{},sb,bearer:'t',path:'/api/people',req:{method:'POST'},body:async()=>({email:'a@b.co',display_name:'A',categories:[],is_active:true})});
+ await assert.rejects(()=>call(fail('No account uses that email. Ask the person to sign in to the site once, then try again.')),/Authentication → Add user/);
+ await assert.rejects(()=>call(fail('Keep at least one active general approver. Add another general approver first.')),/Keep at least one active general approver/);
+ await assert.rejects(()=>call(fail('relation "secret_table" does not exist')),e=>!/secret_table/.test(e.message));
+});

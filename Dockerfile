@@ -1,7 +1,7 @@
 FROM node:24-alpine@sha256:d8d97e479cdc64f052f81f129362168717c59783ade8dcc1abd22e1cca8dbd7c
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3080
-COPY --chown=node:node package.json server.mjs notifier.mjs media.mjs community.mjs chatbot.mjs hospitals.mjs ./
+COPY --chown=node:node package.json server.mjs notifier.mjs media.mjs community.mjs chatbot.mjs hospitals.mjs supabase-profile.mjs ./
 COPY --chown=node:node public ./public
 USER node
 EXPOSE 3080

@@ -1,3 +1,4 @@
+import { createProfile } from './supabase-profile.mjs';
 // Email sender: turns rows in public.notifications into Mailgun emails.
 //
 // Runs inside the web server process when MAILGUN_API_KEY, MAILGUN_DOMAIN,
@@ -124,9 +125,10 @@ export async function sendMailgun(cfg, mail, fetchImpl = fetch) {
 }
 
 async function rpc(cfg, fn, body, fetchImpl) {
+  const profile = cfg.profile ? await cfg.profile.headers(`/rest/v1/rpc/${fn}`, 'POST') : {};
   const res = await fetchImpl(`${cfg.supabaseUrl}/rest/v1/rpc/${fn}`, {
     method: 'POST',
-    headers: { apikey: cfg.publishableKey, 'Content-Type': 'application/json' },
+    headers: { apikey: cfg.publishableKey, 'Content-Type': 'application/json', ...profile },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10000),
   });
@@ -158,7 +160,7 @@ export async function deliverOnce(cfg, { fetchImpl = fetch, log = console } = {}
 }
 
 export function startNotifier(env = process.env, { log = console } = {}) {
-  const cfg = notifierConfig(env);
+  const cfg = { ...notifierConfig(env), profile: createProfile(env) };
   if (!cfg.enabled) {
     if (env.DEMO_MODE !== 'true') log.warn(`Email disabled; missing ${cfg.missing.join(', ')}`);
     return null;
