@@ -31,7 +31,7 @@ jobs:
               const health = await fetch("http://127.0.0.1:3080/health");
               if (!health.ok) throw Error("Health check failed");
               const config = await fetch("http://127.0.0.1:3080/api/config").then(r => r.json());
-              if (config.release_version !== "0.5.0" || config.demo !== true) throw Error("Unexpected configuration");
-              console.log("Pinned image starts as non-root and serves version 0.5.0");
+              if (config.release_version !== "0.5.1" || config.demo !== true) throw Error("Unexpected configuration");
+              console.log("Pinned image starts as non-root and serves version 0.5.1");
             } finally { await new Promise(resolve => server.close(resolve)); }
           '
