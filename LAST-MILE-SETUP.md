@@ -118,3 +118,12 @@ For a handful of approvers, edit the list at the top of `scripts/manage-people.s
 2. Deploy 0.9.0 as usual; the installer checks for 017.
 
 The **Universities & institutes** button is now **Campus directory**, with a Type filter: Doctor's office / clinic (D pin), University property (U), Research institute (R), Business (B), Other (O). Hospitals keep their own directory (H). **Suggest a place** (beside the directories, and inside the campus directory) lets anyone signed in propose a place with its address, official link and map pin; it goes to **Staff dashboard → Hospital requests** for a general approver, like hospitals. Food, housing, events and parking still use **Post a listing**.
+
+## 0.10.0: review inbox, one "+ Add" button, food within 0.3 miles
+
+No database change. Deploy as usual.
+
+- **Food & coffee within 0.3 miles:** the map, list and chat show food and coffee only within 0.3 miles of 640 Ellicott. Nothing is deleted or unpublished; the 101 farther restaurants are hidden and come back if the area is widened. To change it, set `FOOD_RADIUS_MILES=0.5` (0.1–3) in `/opt/bnmc/staging.env` and restart the app.
+- **Review inbox** (Staff dashboard → review queue): groups with counts (All in area, Food & coffee, Parking, Homes, Events, Food outside the area). Warnings: *Possible duplicate* (same name within about 50 m), *Placeholder name* (e.g. "New Place"), *Missing address or pin*.
+- **Batch approval:** pick a group, tick **Select all shown** (items with warnings stay unticked), check the list, **Approve N selected**. Each item goes through the same approval step as a single approval and is logged under your name; up to 200 at a time. Anything that changed meanwhile stays in the queue.
+- **"+ Add to the map"** replaces "Post a listing": choose **Post a listing** (dated: rooms, events, parking, specials) or **Suggest a place** (permanent: doctors' offices, businesses, university property, hospitals, other). Each choice explains itself on hover and on screen.

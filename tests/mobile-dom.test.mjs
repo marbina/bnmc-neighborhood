@@ -15,7 +15,7 @@ test('phone controls: Filters panel with active count, Map/List switch, director
  try{
   for(const file of ['neighborhood.js','listing-fields.js','app.js','workflow.js','getting-around.js','listing-extras.js','community.js','chatbot.js','hospitals.js','roles.js','mobile.js'])new vm.Script(await readFile(new URL('../public/'+file,import.meta.url),'utf8'),{filename:file}).runInContext(dom.getInternalVMContext());
   await w.appReady;await tick();await new Promise(r=>w.setTimeout(r,30));await tick();
-  assert.equal(q('#post .post-short').textContent,'Post');assert.match(q('#post').getAttribute('aria-label'),/Post a listing/);
+  assert.equal(q('#post .post-short').textContent,'Add');assert.match(q('#post').getAttribute('aria-label'),/post a listing or suggest a place/);
   const filters=q('.filters-button');assert.ok(filters);assert.equal(filters.getAttribute('aria-expanded'),'false');
   filters.click();assert.ok(q('.explorer').classList.contains('filters-open'));assert.equal(filters.getAttribute('aria-expanded'),'true');
   q('#budget').value='1500';q('#budget').dispatchEvent(new w.Event('change',{bubbles:true}));q('#radius').selectedIndex=1;q('#radius').dispatchEvent(new w.Event('change',{bubbles:true}));

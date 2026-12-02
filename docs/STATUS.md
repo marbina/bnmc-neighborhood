@@ -74,6 +74,9 @@
 - 0.8.0 deployed 2026-12-01 (pull request #9).
 - 0.9.0: campus directory with more place kinds (migration 017: clinic, business; plus university, research, other) and a "Suggest a place" button. Hospital-only features (ER questions in chat, the emergency note) stay limited to hospitals.
 
+- 2026-12-02: queue counts by category (food: 20 approved within 0.3 mi, 101 approved farther, 1 pending within ("New Place"), 207 pending farther). Operator decisions: show food only within 0.3 mi (display rule, nothing deleted); review inbox with batch approval; one "+ Add" button; next, owners claim restaurants to manage hours, photos and website; then a "BNMC Pick" badge.
+- 0.10.0 prepared: the above (no migration).
+
 ## Still requiring live confirmation
 
 - Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.

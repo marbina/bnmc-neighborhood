@@ -94,6 +94,86 @@ async function reviewScreen() {
       }
     });
   });
+  if (!config.demo || queue.length) organizeQueue(queue);
+}
+
+// ------------------------------------------------------------ Review inbox: groups, flags, bulk approve
+// Groups the queue by category (with counts), sets aside food outside the shown area, flags likely
+// duplicates and missing details, and lets staff approve a checked batch. Each item in a batch is
+// approved through the same review_request step as a single approval (same checks and audit trail).
+const inboxState = { group: 'all' };
+function queueFlags(l, queue) {
+  const flags = [];
+  const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const near = (a, b) => Number.isFinite(a.lat) && Number.isFinite(b.lat) && Math.abs(a.lat - b.lat) < 0.00045 && Math.abs(a.lng - b.lng) < 0.0006;
+  if (!l.address || !Number.isFinite(Number(l.lat)) || !Number.isFinite(Number(l.lng))) flags.push('Missing address or pin');
+  if (/^new place$/i.test(String(l.title || '').trim()) || String(l.title || '').trim().length < 3) flags.push('Placeholder name');
+  const others = [...listings.filter(x => x.status === 'approved'), ...queue.filter(x => x.id !== l.id)];
+  if (others.some(x => x.category === l.category && norm(x.title) === norm(l.title) && near(x, l))) flags.push('Possible duplicate');
+  return flags;
+}
+function organizeQueue(queue) {
+  const box = document.querySelector('#review-items');
+  if (!box || !queue.length) return;
+  const limit = config.food_radius_m || 0;
+  const outside = l => limit && l.category === 'food' && Number.isFinite(Number(l.lat)) && distance(Number(l.lat), Number(l.lng)) > limit;
+  const groupOf = l => outside(l) ? 'outside' : l.category;
+  const meta = {};
+  for (const l of queue) meta[l.id] = { group: groupOf(l), flags: queueFlags(l, queue) };
+  const counts = { all: queue.filter(l => meta[l.id].group !== 'outside').length };
+  for (const l of queue) counts[meta[l.id].group] = (counts[meta[l.id].group] || 0) + 1;
+  const labels = { all: 'All in area', ...CATEGORY, outside: 'Food outside the area' };
+  const order = ['all', 'food', 'parking', 'housing', 'events', 'outside'].filter(g => g === 'all' || counts[g]);
+  if (!counts[inboxState.group]) inboxState.group = 'all';
+  const bar = document.createElement('div');
+  bar.className = 'inbox-bar';
+  bar.innerHTML = `<div class="inbox-groups" role="tablist" aria-label="Review groups">${order.map(g => `<button type="button" role="tab" class="inbox-group" data-group="${g}" aria-selected="${g === inboxState.group}">${escape(labels[g] || g)} <span class="count">${counts[g] || 0}</span></button>`).join('')}</div>
+    <p class="source-note inbox-note" hidden>Food and coffee farther than ${(limit / 1609.344).toFixed(1)} miles from campus are not shown on the map right now. They stay here, ready if the area is widened.</p>
+    <div class="inbox-bulk"><label class="check-line"><input type="checkbox" id="inbox-all"> Select all shown</label><button type="button" class="primary" id="inbox-approve" disabled>Approve selected</button><span class="source-note">Items with a warning are not selected automatically.</span></div>`;
+  box.before(bar);
+  box.querySelectorAll('.review-item').forEach(item => {
+    const m = meta[item.dataset.id]; if (!m) return;
+    item.dataset.group = m.group;
+    const head = item.querySelector('.review-head');
+    const pick = document.createElement('label'); pick.className = 'check-line inbox-pick';
+    pick.innerHTML = '<input type="checkbox" class="inbox-check"> <span class="visually-hidden">Select for batch approval</span>';
+    head.prepend(pick);
+    for (const f of m.flags) { const chip = document.createElement('span'); chip.className = 'status-chip warn'; chip.textContent = f; head.append(chip); }
+    if (m.group === 'outside') { const chip = document.createElement('span'); chip.className = 'status-chip'; chip.textContent = 'Outside the area'; head.append(chip); }
+  });
+  const shown = () => [...box.querySelectorAll('.review-item')].filter(i => !i.hidden);
+  const update = () => { const n = box.querySelectorAll('.review-item:not([hidden]) .inbox-check:checked').length; const b = bar.querySelector('#inbox-approve'); b.disabled = !n; b.textContent = n ? `Approve ${n} selected` : 'Approve selected'; };
+  const show = g => {
+    inboxState.group = g;
+    bar.querySelectorAll('.inbox-group').forEach(b => b.setAttribute('aria-selected', String(b.dataset.group === g)));
+    box.querySelectorAll('.review-item').forEach(i => { i.hidden = g === 'all' ? i.dataset.group === 'outside' : i.dataset.group !== g; });
+    bar.querySelector('.inbox-note').hidden = g !== 'outside';
+    bar.querySelector('#inbox-all').checked = false; box.querySelectorAll('.inbox-check').forEach(c => c.checked = false); update();
+  };
+  bar.querySelectorAll('.inbox-group').forEach(b => b.onclick = () => show(b.dataset.group));
+  bar.querySelector('#inbox-all').onchange = e => { for (const i of shown()) { const c = i.querySelector('.inbox-check'); c.checked = e.target.checked && !meta[i.dataset.id]?.flags.length; } update(); };
+  box.addEventListener('change', e => { if (e.target.classList.contains('inbox-check')) update(); });
+  bar.querySelector('#inbox-approve').onclick = async () => {
+    const picked = shown().filter(i => i.querySelector('.inbox-check').checked);
+    if (!picked.length) return;
+    const names = picked.slice(0, 12).map(i => '• ' + i.querySelector('h3').textContent).join('\n') + (picked.length > 12 ? `\n…and ${picked.length - 12} more` : '');
+    if (!confirm(`Approve and publish ${picked.length} item${picked.length === 1 ? '' : 's'}?\n\n${names}\n\nEach is approved through the normal review step and logged under your name.`)) return;
+    const button = bar.querySelector('#inbox-approve'); button.disabled = true; button.textContent = 'Approving…';
+    try {
+      let results;
+      if (config.demo) {
+        results = picked.map(i => { const t = demoSubmissions.find(x => x.id === i.dataset.id); if (t) { t.status = 'approved'; listings.push(t); } return { id: i.dataset.id, ok: true }; });
+        saveDemo(); render();
+      } else {
+        results = (await api('review/bulk', { method: 'POST', body: JSON.stringify({ items: picked.map(i => ({ id: i.dataset.id, revision: Number(i.dataset.revision) })) }) })).results;
+        await loadListings();
+      }
+      const ok = results.filter(r => r.ok).length, failed = results.length - ok;
+      toast(`${ok} approved${failed ? ` · ${failed} skipped (still in the queue)` : ''}.`);
+    } catch (err) { toast(err.message); }
+    reviewScreen();
+  };
+  show(inboxState.group);
 }
 
 // ------------------------------------------------------------ My submissions
