@@ -71,6 +71,9 @@
 
 - 0.8.0 (phones ≤700px and the bnmc.org embed; desktop unchanged): one-row header with short Post button and sideways-scrolling tabs; no intro on phones or when embedded; search plus a "Filters" button with an active-filter count; Map/List switch with the map at ~60% of the screen; Hospitals, Universities and Events chips on the map; Ask Nearby as a round chat button; compact listing cards (~160px instead of ~330px); safe-area spacing for the iPhone home bar. On an iPhone 13 the map now starts ~300px down instead of ~1,180px. Files: `public/mobile.css`, `public/mobile.js`.
 
+- 0.8.0 deployed 2026-12-01 (pull request #9).
+- 0.9.0: campus directory with more place kinds (migration 017: clinic, business; plus university, research, other) and a "Suggest a place" button. Hospital-only features (ER questions in chat, the emergency note) stay limited to hospitals.
+
 ## Still requiring live confirmation
 
 - Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.

@@ -80,3 +80,17 @@ test('people screen lists roles and saves changes; institutions have their own d
   await w.HospitalUI.open(hs[1].id);assert.match(q('#modal-body .eyebrow').textContent,/UNIVERSITY/);assert.doesNotMatch(q('#modal-body').textContent,/call 911/);await tick();
  }finally{w.close();}
 });
+
+test('017: doctors’ offices and businesses are valid kinds; the server and campus directory accept them',async()=>{
+ const db=new PGlite();const q=async(s,p)=>(await db.query(s,p)).rows;
+ try{
+  await db.exec(setup);
+  const files=(await readdir(new URL('../supabase/',import.meta.url))).filter(f=>/^\d{3}_.*\.sql$/.test(f)).sort();
+  for(const f of files)await db.exec(await readFile(new URL('../supabase/'+f,import.meta.url),'utf8'));
+  const base={name:'Campus Dental',aliases:[],address:'1 High Street',website:'https://example.org/',source_url:'https://example.org/',phone:'',lat:42.9001,lng:-78.8680,entrance_notes:'',parking_notes:'',accessibility:{}};
+  for(const kind of ['clinic','business','university','research','other','hospital'])assert.equal((await q('select bnmc.valid_hospital_data($1) ok',[{...base,kind}]))[0].ok,true,kind);
+  assert.equal((await q('select bnmc.valid_hospital_data($1) ok',[{...base,kind:'mall'}]))[0].ok,false);
+  assert.equal((await q("select count(*)::int n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='valid_hospital_data'"))[0].n,0,'nothing added back to public');
+ }finally{await db.close();}
+ assert.equal(validateHospital({name:'Campus Dental',aliases:[],address:'1 High Street',website:'https://example.org/',source_url:'https://example.org/',phone:'',lat:42.9001,lng:-78.8680,entrance_notes:'',parking_notes:'',accessibility:{},kind:'clinic'}).kind,'clinic');
+});

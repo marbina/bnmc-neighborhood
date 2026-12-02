@@ -111,3 +111,10 @@ Also new: adding someone who has no account now says so and explains how to crea
 ## Managing people with SQL (`scripts/manage-people.sql`)
 
 For a handful of approvers, edit the list at the top of `scripts/manage-people.sql` and run the whole file in the SQL Editor. Roles: `admin` (general approver), `approver` (with `categories`), `contact` (with `building`), `contributor`, `remove`. It creates missing accounts with the temporary password given, matches roles to the list, logs each change, refuses to leave the site without an admin, and works before and after migration 016. The table at the end shows everyone's role. The People and roles screen does the same for one person at a time.
+
+## 0.9.0: campus directory (doctors' offices, businesses, university properties, other)
+
+1. Run `supabase/017_more_place_kinds.sql` once in the SQL Editor (last line: `clinic_kind_ready = true`).
+2. Deploy 0.9.0 as usual; the installer checks for 017.
+
+The **Universities & institutes** button is now **Campus directory**, with a Type filter: Doctor's office / clinic (D pin), University property (U), Research institute (R), Business (B), Other (O). Hospitals keep their own directory (H). **Suggest a place** (beside the directories, and inside the campus directory) lets anyone signed in propose a place with its address, official link and map pin; it goes to **Staff dashboard → Hospital requests** for a general approver, like hospitals. Food, housing, events and parking still use **Post a listing**.
