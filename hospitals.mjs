@@ -2,7 +2,7 @@ import {Neighborhood as N} from './community.mjs';
 const CENTER={lat:42.8963,lng:-78.8689};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const error=message=>Object.assign(Error(message),{status:400});
-export const ANCHOR_KINDS={hospital:'Hospital',university:'University',research:'Research institute',other:'Campus institution'};
+export const ANCHOR_KINDS={hospital:'Hospital',clinic:'Doctor’s office / clinic',university:'University property',research:'Research institute',business:'Business',other:'Other'};
 export const isHospital=h=>!h.kind||h.kind==='hospital';
 export const ACCESS_KINDS={main_entrance:'Main entrance',emergency:'Emergency department',drop_off:'Patient drop-off',visitor_parking:'Visitor parking',accessible_entrance:'Accessible entrance',other:'Other access point'};
 export function validateAccessPoints(list){
@@ -34,7 +34,7 @@ export function validateHospital(p){
  if(!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||N.meters(CENTER,p)>4828.032)throw error('Hospital locations must be within three miles of campus.');
  clean.lat=p.lat;clean.lng=p.lng;
  const aliases=p.aliases??[];if(!Array.isArray(aliases)||aliases.length>10||aliases.some(a=>typeof a!=='string'||!a.trim()||a.length>120))throw error('Use up to 10 alternate names, each at most 120 characters.');
- clean.aliases=[...new Set(aliases.map(a=>a.trim()))];const points=validateAccessPoints(p.access_points);if(points.length)clean.access_points=points;if(p.kind!==undefined&&p.kind!=='hospital'){if(!Object.hasOwn(ANCHOR_KINDS,p.kind))throw error('Choose hospital, university, research institute or campus institution.');clean.kind=p.kind;}clean.accessibility=N.metadata({accessibility:p.accessibility}).accessibility;
+ clean.aliases=[...new Set(aliases.map(a=>a.trim()))];const points=validateAccessPoints(p.access_points);if(points.length)clean.access_points=points;if(p.kind!==undefined&&p.kind!=='hospital'){if(!Object.hasOwn(ANCHOR_KINDS,p.kind))throw error('Choose a type: hospital, doctor’s office, university property, research institute, business or other.');clean.kind=p.kind;}clean.accessibility=N.metadata({accessibility:p.accessibility}).accessibility;
  return clean;
 }
 export function publicHospitals(rows){return rows.filter(r=>r.is_published===true&&r.data&&Number.isFinite(r.data.lat)&&Number.isFinite(r.data.lng)&&N.meters(CENTER,r.data)<=4828.032).map(r=>({id:r.id,revision:r.revision,...r.data,last_verified_at:r.last_verified_at}));}

@@ -44,7 +44,7 @@
   const panel=q('#map-panel');if(!panel||q('.map-chips'))return;
   const row=document.createElement('div');row.className='map-chips mobile-only';row.setAttribute('aria-label','Directories');
   const chip=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;};
-  row.append(chip('H Hospitals',()=>window.HospitalUI?.directory()),chip('U Universities',()=>window.HospitalUI?.directory('anchors')),chip('Events calendar',()=>window.communityUI?.eventsCalendar?.()));
+  row.append(chip('H Hospitals',()=>window.HospitalUI?.directory()),chip('Campus directory',()=>window.HospitalUI?.directory('anchors')),chip('Events calendar',()=>window.communityUI?.eventsCalendar?.()));
   panel.append(row);
  }
 

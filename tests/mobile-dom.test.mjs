@@ -24,7 +24,7 @@ test('phone controls: Filters panel with active count, Map/List switch, director
   assert.ok(q('.explorer').classList.contains('show-map'));assert.equal(mapBtn.getAttribute('aria-pressed'),'true');
   listBtn.click();assert.ok(q('.explorer').classList.contains('show-list'));assert.ok(!q('.explorer').classList.contains('show-map'));
   w.HospitalUI={directory:g=>opened.push(g||'hospitals')};
-  const chips=[...w.document.querySelectorAll('.map-chips button')];assert.deepEqual(chips.map(b=>b.textContent),['H Hospitals','U Universities','Events calendar']);
+  const chips=[...w.document.querySelectorAll('.map-chips button')];assert.deepEqual(chips.map(b=>b.textContent),['H Hospitals','Campus directory','Events calendar']);
   chips[0].click();chips[1].click();assert.deepEqual(opened,['hospitals','anchors']);
   assert.ok([...w.document.querySelectorAll('.filters-button,.view-switch,.map-chips')].every(e=>e.classList.contains('mobile-only')),'hidden on desktop by mobile.css');
  }finally{w.close();}
