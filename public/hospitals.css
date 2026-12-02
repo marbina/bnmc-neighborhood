@@ -57,3 +57,10 @@ html.framed dialog{max-height:calc(100vh - 24px);margin-top:12px}
 .inbox-pick{margin-right:8px}
 .review-head .status-chip.warn{background:#fff6e5;color:#92400e}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* 0.11.0: business owners */
+.owner-badge{display:inline-block;margin:4px 0;padding:2px 8px;border-radius:999px;background:#e8f5ef;color:#166534;font-size:12px;font-weight:600}
+.owner-box{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.owner-claim-link{font-weight:600;text-decoration:underline;padding:6px 0;background:none;border:0;color:inherit;cursor:pointer}
+.owner-facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:8px 0}.owner-facts dt{font-weight:600}.owner-facts dd{margin:0}
+.owner-diff{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.owner-diff th,.owner-diff td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.owner-photo{max-width:180px;max-height:120px;margin-top:6px;border-radius:6px}

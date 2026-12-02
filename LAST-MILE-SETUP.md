@@ -127,3 +127,12 @@ No database change. Deploy as usual.
 - **Review inbox** (Staff dashboard → review queue): groups with counts (All in area, Food & coffee, Parking, Homes, Events, Food outside the area). Warnings: *Possible duplicate* (same name within about 50 m), *Placeholder name* (e.g. "New Place"), *Missing address or pin*.
 - **Batch approval:** pick a group, tick **Select all shown** (items with warnings stay unticked), check the list, **Approve N selected**. Each item goes through the same approval step as a single approval and is logged under your name; up to 200 at a time. Anything that changed meanwhile stays in the queue.
 - **"+ Add to the map"** replaces "Post a listing": choose **Post a listing** (dated: rooms, events, parking, specials) or **Suggest a place** (permanent: doctors' offices, businesses, university property, hospitals, other). Each choice explains itself on hover and on screen.
+
+## 0.11.0: business owners manage their listing
+
+1. Run `supabase/018_listing_owners.sql` once in the SQL Editor (the last query returns no rows and no error).
+2. Deploy 0.11.0 as usual; the installer checks for 018.
+
+**For owners:** on a restaurant or parking listing, **Own or manage this business? Claim this page** → name, role, business phone, and how staff can confirm it. After approval the listing shows **✓ Owner-managed**, and the owner sees **Update hours, photo or website** on it (hours, website, phone, photo link). Each update waits for staff.
+
+**For staff:** Staff dashboard → **Business owners** (or `#owners`). Confirm each claim with the business itself, ideally by calling a number you find independently, then **Approve owner** or **Reject** (with a note). Updates show *Now* vs *Proposed*; **Approve and publish** changes the public listing. General approvers can **Remove owner** with a note. Category approvers (e.g. food) can decide claims and updates in their category; nobody decides their own. All decisions are logged in Recent role changes.

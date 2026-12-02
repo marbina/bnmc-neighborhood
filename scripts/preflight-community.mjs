@@ -27,5 +27,8 @@ console.log('BNMC staff check migration 015 is available.');
 const kinds=await fetch(url+'/rest/v1/rpc/valid_hospital_data',{method:'POST',headers:{...P,apikey:process.env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p:{kind:'clinic',name:'Check',aliases:[],address:'1 Test St',website:'https://example.org/',source_url:'https://example.org/',phone:'',lat:42.9012,lng:-78.866,entrance_notes:'',parking_notes:'',accessibility:{}}}),signal:AbortSignal.timeout(10000)});
 if(!kinds.ok||await kinds.json()!==true)throw Error('Place kinds preflight failed. Apply supabase/017_more_place_kinds.sql before deploying 0.9.0.');
 console.log('Place kinds migration 017 is available.');
+const owners=await fetch(url+'/rest/v1/rpc/owner_managed_listings',{method:'POST',headers:{...P,apikey:process.env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
+if(!owners.ok)throw Error('Business owner preflight failed. Apply supabase/018_listing_owners.sql before deploying 0.11.0.');
+console.log('Business owner migration 018 is available.');
 
 }
