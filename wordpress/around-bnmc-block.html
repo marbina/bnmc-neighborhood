@@ -1,19 +1,19 @@
 <!--
   BNMC Nearby: WordPress Custom HTML block for https://bnmc.org/around-bnmc/ (page ID 28664).
-  Paste the whole file into the page's Custom HTML block, update, then clear the NitroPack cache.
-  - Shrinks the theme's tall Getwid banner to the breadcrumb only, placed just under the menu on any
-    screen size (a small script measures the menu); the page title stays for screen readers.
-  - iframe: allow="geolocation" lets "Use my location" work inside the frame; height fits the screen.
-  - Script: when the app opens a dialog it asks this page to scroll the frame into view.
-    It only accepts messages from the app's address below.
-  When the app moves to a BNMC hostname, change the address in BOTH the iframe src and the script.
+  Paste the whole file into the page's Custom HTML block, click Update, then purge the NitroPack cache.
+  - Shrinks the theme's tall banner to the breadcrumb, placed just under the menu on any screen.
+  - Sizes the map frame to fill the rest of the window, so the page itself barely scrolls and the
+    app's chat button stays in the window corner (full-screen map mode, app 0.12.0+).
+  - Hides the big site footer on this page only (found by its "Join the Newsletter" text) and shows
+    a slim "Back to BNMC.org · Join the newsletter" bar instead.
+  - allow="geolocation" lets "Use my location" work inside the frame.
+  When the app moves to a BNMC hostname, change the address in the iframe src AND in the script.
 -->
 <style>
-/* Around BNMC: menu + breadcrumb only, tight on phone and desktop */
+/* Around BNMC: menu + breadcrumb only */
 body.page-id-28664 .wp-block-getwid-section.alignfull { min-height: 0 !important; }
 body.page-id-28664 .wp-block-getwid-section.alignfull .wp-block-getwid-section__wrapper {
-  min-height: 0 !important;
-  height: auto !important;
+  min-height: 0 !important; height: auto !important;
   padding-top: 100px !important;   /* fallback; the script below fits it to the menu */
   padding-bottom: 8px !important;
 }
@@ -22,22 +22,61 @@ body.page-id-28664 .wp-block-getwid-section.alignfull h1 {
   position: absolute !important; width: 1px !important; height: 1px !important;
   overflow: hidden !important; clip: rect(0 0 0 0) !important; margin: 0 !important; padding: 0 !important;
 }
+/* The map frame: full width, height set by the script below */
+#bnmc-nearby { display: block; width: 100%; height: calc(100vh - 170px); min-height: 560px; border: 0; }
+/* Slim link bar in place of the big footer */
+.bnmc-nearby-footer {
+  display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: center; align-items: center;
+  background: #2f3558; padding: 14px 16px; margin: 0;
+}
+.bnmc-nearby-footer a {
+  color: #fff !important; text-decoration: none !important; font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase; font-size: 14px;
+}
+.bnmc-nearby-footer a:hover, .bnmc-nearby-footer a:focus { text-decoration: underline !important; }
 </style>
 
-<iframe id="bnmc-nearby" src="https://159-203-143-149.sslip.io/" title="Around BNMC neighborhood map and listings" allow="geolocation" loading="lazy" style="display:block;width:100%;height:calc(100vh - 120px);min-height:640px;border:0;"></iframe>
+<iframe id="bnmc-nearby" src="https://159-203-143-149.sslip.io/" title="Around BNMC neighborhood map and listings" allow="geolocation"></iframe>
+<nav class="bnmc-nearby-footer" aria-label="BNMC links">
+  <a href="https://bnmc.org/">← Back to BNMC.org</a>
+  <a href="https://bnmc.org/#newsletter">Join the newsletter</a>
+</nav>
 <script>
 (function(){
-  /* Put the breadcrumb just below the site menu, whatever its height on this screen. */
-  function fit(){
+  var APP='https://159-203-143-149.sslip.io';
+  function frame(){ return document.getElementById('bnmc-nearby'); }
+  /* Breadcrumb just below the site menu, whatever its height on this screen. */
+  function fitBanner(){
     var w=document.querySelector('body.page-id-28664 .wp-block-getwid-section.alignfull .wp-block-getwid-section__wrapper');
     var h=document.querySelector('.site-header, header.wp-block-template-part, body > header, header');
     if(!w||!h)return;
     var gap=(h.getBoundingClientRect().bottom+window.scrollY)-(w.getBoundingClientRect().top+window.scrollY);
     if(gap>0&&gap<300)w.style.setProperty('padding-top',(gap+4)+'px','important');
   }
+  /* Map frame fills the rest of the window, so everything is visible without scrolling the page. */
+  function fitFrame(){
+    var f=frame();if(!f)return;
+    var top=f.getBoundingClientRect().top+window.scrollY;
+    var h=window.innerHeight-Math.min(top,window.innerHeight*0.4);
+    f.style.height=Math.max(560,Math.round(h))+'px';
+  }
+  /* Hide the big site footer on this page (found by its newsletter heading). */
+  function hideFooter(){
+    var f=frame(),leaf=[].slice.call(document.querySelectorAll('h1,h2,h3,h4,h5,p,span,div,label,strong')).filter(function(e){
+      return e.children.length===0&&/Join the Newsletter/i.test(e.textContent)&&!e.closest('.bnmc-nearby-footer');
+    })[0];
+    if(!leaf||!f)return;
+    var n=leaf;while(n.parentElement&&n.parentElement!==document.body&&!n.parentElement.contains(f))n=n.parentElement;
+    if(n!==document.body&&!n.contains(f))n.style.setProperty('display','none','important');
+  }
+  function fit(){fitBanner();fitFrame();hideFooter();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fit);else fit();
-  window.addEventListener('load',fit);window.addEventListener('resize',fit);
-  /* Scroll the map into view when it opens a dialog. */
-  window.addEventListener('message',function(e){if(e.origin!=='https://159-203-143-149.sslip.io'||!e.data||e.data.type!=='bnmc-nearby:dialog-open')return;var f=document.getElementById('bnmc-nearby');window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY-110,behavior:'smooth'});});
+  window.addEventListener('load',fit);window.addEventListener('resize',function(){fitBanner();fitFrame();});
+  /* When the app opens a dialog, bring the frame fully into view. */
+  window.addEventListener('message',function(e){
+    if(e.origin!==APP||!e.data||e.data.type!=='bnmc-nearby:dialog-open')return;
+    var f=frame(),r=f.getBoundingClientRect();
+    if(r.top<0||r.bottom>window.innerHeight)window.scrollTo({top:r.top+window.scrollY-Math.max(0,window.innerHeight-r.height),behavior:'smooth'});
+  });
 })();
 </script>

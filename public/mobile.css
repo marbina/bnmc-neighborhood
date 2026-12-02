@@ -112,3 +112,37 @@ html.framed .hero{display:none}
 }
 
 @media (max-width:400px){.header .brand > span:last-child{display:none}}
+
+/* Embedded on bnmc.org, larger screens: full-screen map mode. The frame fills the window under
+   the BNMC menu; inside it only the listings column scrolls and the map fills the rest. */
+@media (min-width:701px){
+  html.framed,html.framed body{height:100%;overflow:hidden}
+  html.framed body{display:flex;flex-direction:column;margin:0}
+  html.framed .header{flex:none;height:64px}
+  html.framed main{flex:1;min-height:0;width:100%;max-width:none;display:flex;flex-direction:column;padding:8px 0 10px}
+  html.framed .explorer{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 16px}
+  html.framed .explorer > *{flex:none}
+  html.framed .explorer > .results-layout{flex:1;min-height:0}
+  html.framed .toolbar{padding-top:0;padding-bottom:0}
+  html.framed .search-row{padding:10px 16px}
+  html.framed .list-panel{max-height:none;height:100%;overflow:auto;overscroll-behavior:contain}
+  html.framed .map-panel{min-height:0;height:100%}
+  html.framed .map-panel .map-label{display:none}
+  html.framed .community-strip,html.framed main > footer{display:none}
+  /* Same "Filters" button as on phones, so secondary filters don't push the map down. */
+  html.framed .filters-button{display:inline-flex;align-items:center;white-space:nowrap}
+  html.framed .filters-button .filters-count{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;border-radius:10px;background:var(--green,#1f6f5c);color:#fff;font-size:12px}
+  html.framed .filters-button .filters-count:empty{display:none}
+  html.framed .search-row > select,html.framed .search-row > #save-search,html.framed .explorer .community-tools{display:none}
+  html.framed .explorer.filters-open .search-row{flex-wrap:wrap}
+  html.framed .explorer.filters-open .search-row > select,html.framed .explorer.filters-open .search-row > #save-search{display:block}
+  html.framed .explorer.filters-open .community-tools{display:flex;flex-wrap:wrap;max-height:40vh;overflow:auto}
+  html.framed .map-chips{display:flex;position:absolute;top:14px;left:14px;right:70px;z-index:500;gap:6px;flex-wrap:wrap}
+  html.framed .map-chips button{padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 4px #0002;font-size:13px;font-weight:600}
+  html.framed .map-panel .recenter{top:60px;bottom:auto;right:auto;height:auto;width:auto}
+  /* Chat opens as a full-height panel on the right, inside the window. */
+  html.framed .assistant{top:12px;bottom:12px;right:12px;max-height:none;display:flex;flex-direction:column}
+  html.framed .assistant.hidden{display:none}
+  html.framed .assistant .chat{flex:1;max-height:none;min-height:0;overflow:auto}
+  html.framed .assistant-launch{right:18px;bottom:18px}
+}
