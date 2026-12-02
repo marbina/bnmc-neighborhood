@@ -6,7 +6,7 @@
  function relayout(){setTimeout(()=>{try{if(typeof map!=='undefined'&&map)map.invalidateSize();}catch{}},60);}
 
  // Short label on the Post button for phones (the click handler stays on the button).
- function postLabel(){const b=q('#post');if(!b||b.querySelector('.post-long'))return;const t=b.textContent.trim().replace(/^＋\s*/,'');b.textContent='';b.append('＋ ');const s=document.createElement('span');s.textContent='Post';s.className='post-short';const l=document.createElement('span');l.textContent=t.replace(/^Post\s*/,' ');l.className='post-long';b.append(s,l);b.setAttribute('aria-label','Post a listing');}
+ function postLabel(){const b=q('#post');if(!b||b.querySelector('.post-long'))return;const t=b.textContent.trim().replace(/^＋\s*/,'');b.textContent='';b.append('＋ ');const s=document.createElement('span');s.textContent='Add';s.className='post-short';const l=document.createElement('span');l.textContent=t.replace(/^Add\s*/,' ');l.className='post-long';b.append(s,l);b.setAttribute('aria-label','Add to the map: post a listing or suggest a place');}
 
  // 3. Filters: one button that opens the secondary filters and shows how many are active.
  function activeFilters(){

@@ -1,3 +1,4 @@
+import { foodRadius } from './food-radius.mjs';
 import { readHospitals, hospitalOrigins, searchHospitals, accessPointsFor, ACCESS_KINDS, isHospital } from './hospitals.mjs';
 import {isIP} from 'node:net';
 import {Neighborhood as N} from './community.mjs';
@@ -101,7 +102,8 @@ export function createChatbot({env,sb,fetchImpl=fetch,now=Date.now}){
    }
    // Anonymous read only: never forward the visitor's token or use service-role credentials.
    const rows=await sb('/rest/v1/listings?is_published=eq.true&select='+CHAT_COLUMNS+'&order=published_at.desc&limit=1000');
-   const matches=searchListings(rows,p,origin,input.radius,now());
+   const foodLimit=foodRadius(env);
+   const matches=searchListings(rows.filter(l=>l.category!=='food'||N.meters(CENTER,l)<=foodLimit),p,origin,input.radius,now());
    const message=matches.length?`I found ${matches.length} current approved ${p.category==='all'?'listing':p.category==='housing'?'home':p.category==='events'?'event':p.category==='food'?'food listing':'parking listing'}${matches.length===1?'':'s'} matching your preferences. Showing ${Math.min(4,matches.length)} ordered by ${p.sort==='price'?'listed price':'estimated walking time'} from ${origin.name}.`:'No current approved listings match all those preferences. Try a higher budget, longer walking time, or fewer requirements. You can also save a search on the page.';
    return {mode:'claude',message:message+(rows.length===1000?' Search covers the newest 1,000 public listings.':''),filters:p,origin:{id:origin.id,name:origin.name},listings:matches.slice(0,4).map(l=>({id:l.id,title:l.title,category:l.category,price:l.price,address:l.address,walking:N.walking(origin,l),event_at:l.event_at,accessibility:{step_free:l.accessibility?.step_free||'unknown'}})),notice:'Walking times are estimates. Accessibility is contributor-reported. Parking occupancy and availability are not live.'};
   }finally{inFlight--;}
