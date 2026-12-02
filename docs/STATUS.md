@@ -77,6 +77,9 @@
 - 2026-12-02: queue counts by category (food: 20 approved within 0.3 mi, 101 approved farther, 1 pending within ("New Place"), 207 pending farther). Operator decisions: show food only within 0.3 mi (display rule, nothing deleted); review inbox with batch approval; one "+ Add" button; next, owners claim restaurants to manage hours, photos and website; then a "BNMC Pick" badge.
 - 0.10.0 prepared: the above (no migration).
 
+- 0.10.0 merged (pull request #11).
+- 0.11.0: business owners (migration 018: `listing_claims`, `listing_owner_updates`, review functions, owner badge). Claims and every owner update need an approver for the category; general approvers can revoke. Applies to food and parking listings for now.
+
 ## Still requiring live confirmation
 
 - Staff password sign-in: the separate password recovery utility's final output was not provided. Do not record passwords, tokens or admin keys here.

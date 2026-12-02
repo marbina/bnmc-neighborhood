@@ -2,7 +2,7 @@
 
 A neighborhood directory for the Buffalo Niagara Medical Campus: approved homes and rooms, food, events, parking, and hospital locations. The Node application runs on a DigitalOcean droplet, uses Supabase for accounts and data, and is embedded in the BNMC WordPress page.
 
-Current source version: **0.10.0** (review inbox, + Add, food area): BNMC in its own `bnmc` schema inside the shared Supabase project ([docs/SHARED-SUPABASE.md](docs/SHARED-SUPABASE.md)), people and roles, universities and institutes, appointed contacts, entrance/parking points and "use my location". See [LAST-MILE-SETUP.md](LAST-MILE-SETUP.md).
+Current source version: **0.11.0** (business owners): BNMC in its own `bnmc` schema inside the shared Supabase project ([docs/SHARED-SUPABASE.md](docs/SHARED-SUPABASE.md)), people and roles, universities and institutes, appointed contacts, entrance/parking points and "use my location". See [LAST-MILE-SETUP.md](LAST-MILE-SETUP.md).
 
 Read [the project status](docs/STATUS.md) and [shared working rules](AGENTS.md) before making changes. Docker builds target Linux amd64 and use a pinned Node base image.
 
