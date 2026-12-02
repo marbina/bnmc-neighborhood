@@ -136,3 +136,10 @@ No database change. Deploy as usual.
 **For owners:** on a restaurant or parking listing, **Own or manage this business? Claim this page** → name, role, business phone, and how staff can confirm it. After approval the listing shows **✓ Owner-managed**, and the owner sees **Update hours, photo or website** on it (hours, website, phone, photo link). Each update waits for staff.
 
 **For staff:** Staff dashboard → **Business owners** (or `#owners`). Confirm each claim with the business itself, ideally by calling a number you find independently, then **Approve owner** or **Reject** (with a note). Updates show *Now* vs *Proposed*; **Approve and publish** changes the public listing. General approvers can **Remove owner** with a note. Category approvers (e.g. food) can decide claims and updates in their category; nobody decides their own. All decisions are logged in Recent role changes.
+
+## 0.12.0: full-screen map on bnmc.org
+
+No database change. On laptops and desktops the embedded app now fits the window: only the listings column scrolls, the map fills the rest, and the chat button stays in the corner.
+
+1. Deploy 0.12.0 as usual.
+2. Replace the Custom HTML block on https://bnmc.org/around-bnmc/ with `wordpress/around-bnmc-block.html`, click Update, and purge the NitroPack cache. The block sizes the frame to the window, hides the big site footer on this page only, and adds a slim "Back to BNMC.org · Join the newsletter" bar.

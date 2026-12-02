@@ -79,6 +79,7 @@
 
 - 0.10.0 merged (pull request #11).
 - 0.11.0: business owners (migration 018: `listing_claims`, `listing_owner_updates`, review functions, owner badge). Claims and every owner update need an approver for the category; general approvers can revoke. Applies to food and parking listings for now.
+- 0.12.0: full-screen map mode inside the bnmc.org frame (desktop): no outer scroll, list scrolls on its own, full-height chat panel, Filters button. New WordPress block fits the frame to the window and hides the WP footer on page 28664 (by its "Join the Newsletter" text). No migration.
 
 ## Still requiring live confirmation
 
